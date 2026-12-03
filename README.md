@@ -1,0 +1,35 @@
+# FDE Center
+
+My personal learning center for growing from technical PM into a Forward Deployed Engineer.
+A static dashboard on GitHub Pages, fed every day by n8n.
+
+## What's in the dashboard
+
+- **Insights**: daily digest of what changed in the field yesterday, every point linked to its source
+- **Course**: 46 lessons in 8 modules, each with think-first, concepts, worked example, exercise, quiz and sources
+- **Today**: warm-up, use case, scenario, hands-on task, news
+- **Quiz**: daily questions plus spaced repetition (1, 3, 7, 21 days)
+- **Skill map, Job market, Weekly, Reading, Archive**
+- **References**: searchable table of articles crawled from about 67 sources (EN and JA)
+
+## Files
+
+| File | Written by | What it is |
+|---|---|---|
+| `index.html` | me | The dashboard (single file) |
+| `course.json` | n8n Course Builder, then fact-checked | All lessons |
+| `references.json` | n8n Knowledge Crawler, daily 05:30 JST | Articles, source health, insight digests |
+| `fdc.json` | n8n Daily Content, daily 07:00 JST | Today's content, weekly items, archive |
+| `progress.json` | n8n Record Progress (webhook) | Levels, quiz stats, streak, course progress |
+| `course/starter_code/` | me | Lesson starter code (openai, pinecone, mcp, fastapi current SDKs) |
+| `course/fact_check/` | me | Script and source list used to correct course.json |
+| `crawler/` | me | Source list and crawl code used in the n8n crawler |
+
+## How it runs
+
+```
+n8n (cloud)  ->  commits JSON to this repo  ->  GitHub Pages serves index.html  ->  dashboard reads the JSON
+dashboard    ->  POST answers to the n8n webhook  ->  Google Sheet "FDE Progress"  ->  progress.json
+```
+
+No API keys or tokens are stored in this repo. The dashboard asks for its webhook token once and keeps it in the browser.

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly learning platform, IDEA a learning path you walk step by step, PICTURE progress ring + path of lesson nodes, COLOUR navy sidebar, indigo-violet hero, one colour per skill area, TYPE Inter/Noto Sans JP 17px, LAYOUT sidebar + content */
+:root{--bg:#f3f5fb;--ink:#0d1433;--ink2:#3b4566;--line:#d9dfec;--acc:#4f46e5;--acc2:#7c3aed;--accS:#eef0ff;--ok:#0f8a52;--okS:#e6f7ee;--bad:#d1343b;--badS:#fdecec;--warn:#9a5b00;--warnS:#fff4dc;--gold:#ffc93c;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,"Noto Sans JP",-apple-system,"Segoe UI","Hiragino Sans",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+p{margin:8px 0}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+aside{background:#101a3f;color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;gap:12px;align-items:center;font-size:18px;font-weight:800;line-height:1.2}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 4px 14px rgba(124,58,237,.45)}
+.brand small{display:block;font-size:13px;font-weight:500;color:#aab4dc;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:none;font:600 16px Inter,"Noto Sans JP",sans-serif;color:#cdd4f2;padding:11px 12px;border-radius:12px;cursor:pointer;text-align:left;min-height:46px}
+nav button:hover{background:#1b2858;color:#fff}
+nav button.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.45)}
+nav .ic{font-size:19px;width:24px;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#18245a;border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;line-height:1.15;font-weight:800;color:#fff}
+.stat span{font-size:13px;color:#aab4dc;line-height:1.3;display:block;margin-top:3px}
+aside .notice{background:var(--gold);color:#2b2000;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700}
+main{padding:32px clamp(18px,3.5vw,48px) 80px;max-width:1200px;width:100%}
+.read{max-width:840px}
+h1{font-size:clamp(28px,3.2vw,38px);line-height:1.15;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.25;margin:40px 0 14px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2:first-child{margin-top:0}
+h3{font-size:19px;line-height:1.35;margin:0 0 8px;font-weight:700}
+.hi{width:42px;height:42px;border-radius:12px;display:inline-grid;place-items:center;font-size:21px;flex:none;color:#fff}
+.lead{font-size:19px;line-height:1.6;margin:6px 0 0}
+.muted{color:var(--ink2);font-size:15px}
+.eyebrow{font-size:15px;font-weight:600;color:var(--ink2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:24px;background:#fff;box-shadow:0 1px 3px rgba(13,20,51,.06)}
+.card+.card{margin-top:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.grid .card+.card,.two .card+.card{margin-top:0}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--ink);background:#fff;white-space:nowrap;line-height:1.5}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.area{background:color-mix(in srgb,var(--c) 14%,#fff);border-color:color-mix(in srgb,var(--c) 40%,#fff);color:color-mix(in srgb,var(--c) 72%,#000)}
+.chip.area i{background:var(--c)}
+.chip.g{border-color:#9fd8b8;background:var(--okS);color:var(--ok)}.chip.r{border-color:#f3b4b7;background:var(--badS);color:var(--bad)}.chip.a{border-color:#f0cf8e;background:var(--warnS);color:var(--warn)}
+ul.b,ol.b{margin:8px 0 0;padding-left:22px}ul.b li,ol.b li{margin:6px 0;padding-left:4px}
+textarea,input,select{font:17px Inter,"Noto Sans JP",sans-serif;border:1.5px solid #cbd2e3;border-radius:12px;padding:12px 14px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:140px;resize:vertical;line-height:1.6}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid #c7c4ff;outline-offset:1px;border-color:var(--acc)}
+button.btn{font:700 16px Inter,"Noto Sans JP",sans-serif;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0;border-radius:12px;padding:12px 24px;cursor:pointer;min-height:48px;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+button.btn:hover{filter:brightness(1.08)}
+button.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid #c7c4ff;box-shadow:none}
+button.btn.ghost:hover{background:var(--accS)}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:2px solid #dfe4f0;border-radius:14px;padding:14px 16px;margin:10px 0;background:#fff;font:17px/1.5 Inter,"Noto Sans JP",sans-serif;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--acc);background:#f7f6ff}
+.opt .k{flex:none;width:32px;height:32px;border-radius:9px;background:var(--accS);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:15px}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.ok{border-color:var(--ok);background:var(--okS)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badS)}.opt.bad .k{background:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:12px 16px;margin-top:12px;background:var(--accS)}
+.fb.ok{background:var(--okS);color:#0b4f30}.fb.bad{background:var(--badS);color:#7d1d22}
+.score{font-size:34px;font-weight:800}
+.bar{height:10px;border-radius:99px;background:#e3e8f3;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#a855f7);border-radius:99px}
+.bar.big{height:14px}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e6eaf3;vertical-align:top}th{font-size:14px;color:var(--ink2);font-weight:700;background:#f6f8fd}
+td.n{text-align:right;white-space:nowrap}
+.fig{position:relative;height:380px}.fig svg{width:100%;height:100%}
+.lv button{border:1.5px solid #cbd2e3;background:#fff;border-radius:10px;width:40px;height:40px;font:700 16px Inter;cursor:pointer;margin-right:4px;color:var(--ink)}
+.lv button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+pre{background:#0d1433;color:#e7eaf6;border-radius:14px;padding:16px 18px;overflow-x:auto;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;background:#fff}summary{font-weight:700;cursor:pointer;font-size:17px;color:var(--acc)}
+.toast{position:fixed;right:20px;bottom:20px;background:#101a3f;color:#fff;padding:14px 18px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:420px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.empty{border:2px dashed #c3cbe0;border-radius:var(--r);padding:26px;font-size:17px;background:#fff}
+/* hero + ring */
+.hero{border-radius:22px;padding:30px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(135deg,#3730a3,#6d28d9 60%,#9333ea);box-shadow:0 14px 34px rgba(76,29,149,.3);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center}
+.hero .nx{display:inline-block;font-size:14px;font-weight:800;color:#2b2000;background:var(--gold);border-radius:999px;padding:3px 12px}
+.hero h1,.hero h2{color:#fff;margin:12px 0 6px}
+.hero .lead{color:#ece9ff}
+.hero .eyebrow,.hero .muted{color:#dcd6ff}
+.hero .chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+.hero .chip i{background:#fff}
+.hero button.btn{background:var(--gold);color:#2b2000;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.hero .bar{background:rgba(255,255,255,.25)}.hero .bar i{background:var(--gold)}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:30px;line-height:1.1}
+.ring .v small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+/* path */
+.mod{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(13,20,51,.06);margin-top:18px}
+.mod.cur{box-shadow:0 0 0 2px var(--c),0 10px 26px rgba(13,20,51,.10)}
+.mhead{display:flex;gap:16px;align-items:center;padding:18px 22px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#1e1b4b));color:#fff}
+.mnum{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.mhead h3{margin:0;color:#fff;font-size:20px}
+.mhead .muted{color:rgba(255,255,255,.85)}
+.mprog{margin-left:auto;text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+.mprog .bar{width:120px;margin-top:6px;background:rgba(255,255,255,.3)}.mprog .bar i{background:#fff}
+.path{list-style:none;margin:0;padding:10px 22px 16px}
+.path li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:10px 0;position:relative}
+.path li:not(:last-child)::before{content:"";position:absolute;left:21px;top:42px;bottom:-12px;width:3px;background:#e3e8f3}
+.path li.d:not(:last-child)::before{background:var(--c)}
+.node{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;border:3px solid #dfe4f0;background:#fff;color:var(--ink2);position:relative;z-index:1}
+.path li.d .node{background:var(--c);border-color:var(--c);color:#fff}
+.path li.c .node{border-color:var(--c);color:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 18%,transparent)}
+.path .t{font-weight:700;color:var(--ink);line-height:1.4}
+.path a.t:hover{color:var(--c)}
+.path li.l .t{color:#6a7390;font-weight:600}
+.path .m{font-size:14px;color:var(--ink2);white-space:nowrap}
+.path li.c{background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:14px;margin:4px -12px;padding:10px 12px}
+/* lesson */
+.lbanner{border-radius:22px;padding:26px 30px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.2),transparent 45%),linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 50%,#1e1b4b));box-shadow:0 12px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+.lbanner h1{color:#fff;margin:10px 0 6px}
+.lbanner .lead{color:rgba(255,255,255,.92)}
+.lbanner .eyebrow{color:rgba(255,255,255,.88)}
+.lbanner .chip{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+.lbanner .chip i{background:#fff}
+.lbanner button.btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.45)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:3;margin:14px 0 4px}
+.steps button{font:700 14px Inter,"Noto Sans JP",sans-serif;border:0;background:none;cursor:pointer;color:var(--ink2);padding:0;text-align:left}
+.steps button b{display:block;height:8px;border-radius:99px;background:#dde3ef;margin-bottom:6px}
+.steps button.done b{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.steps button.done{color:var(--ok)}
+.steps button:hover{color:var(--acc)}
+.sec{scroll-margin-top:70px}
+.concepts{display:grid;gap:14px}
+.concept{display:grid;grid-template-columns:44px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:18px 20px}
+.num{width:40px;height:40px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px}
+.terms{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));margin-top:12px}
+.term{border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 9%,#fff));border:1px solid color-mix(in srgb,var(--c) 30%,#fff)}
+.term b{display:block;color:color-mix(in srgb,var(--c) 75%,#000);margin-bottom:2px}
+.t-why{background:linear-gradient(135deg,#fffaf0,#fff1d6);border-color:#f3d28e}
+.t-think{background:linear-gradient(135deg,#faf7ff,#efe7ff);border-color:#cdb9f8}
+.t-ex{background:linear-gradient(135deg,#f3fcfa,#ddf5ef);border-color:#9fdccf}
+.t-do{background:#fff;border-color:#a7dcb8;border-top:6px solid #16a34a}
+.t-fin{background:linear-gradient(135deg,#f5f4ff,#e9e6ff);border-color:#c7c4ff}
+.t-quiz{border-top:5px solid var(--acc)}
+.check{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #e4efe8;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:#16a34a}
+.done-line{font-weight:700;font-size:17px;margin:4px 0}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin-top:12px}
+/* today */
+.news{display:grid;gap:14px}
+.nitem{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;border-left:5px solid var(--c)}
+.nitem h3 a{color:var(--ink)}
+.c-warm{border-top:6px solid #7c3aed}.c-use{border-top:6px solid #ea580c}.c-sc{border-top:6px solid #0891b2}.c-task{border-top:6px solid #16a34a}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  aside{position:sticky;top:0;height:auto;z-index:5;padding:10px 12px;gap:8px}
+  .brand small,.stats,aside .notice{display:none}
+  .logo{width:34px;height:34px;font-size:18px}
+  nav{flex-direction:row;overflow-x:auto;gap:4px}
+  nav button{white-space:nowrap;padding:8px 12px;min-height:42px;flex:none}
+  main{padding:20px 14px 70px}
+  .hero{grid-template-columns:1fr;padding:22px}
+  .ring{margin:0 auto}
+  .steps{position:static;grid-template-columns:repeat(3,1fr)}
+  .kv{grid-template-columns:1fr}
+  .mprog .bar{width:70px}
+  .lbanner{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.opt{transition:none}}
+.ref{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:var(--r);padding:20px 22px;margin-top:14px;box-shadow:0 1px 3px rgba(13,20,51,.06)}
+.ref h3{font-size:20px;margin:10px 0 4px;line-height:1.35}.ref h3 a{color:var(--ink);text-decoration:none}.ref h3 a:hover{color:var(--c);text-decoration:underline}
+.ref p{font-size:17px;margin:8px 0 0;color:var(--ink)}.ref .ot{font-size:15px;color:var(--ink2)}
+.rmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px;font-weight:700}.rmeta .src{color:var(--ink)}.rmeta .dt{color:var(--ink2)}
+.chip.must{background:#fff4d6;border-color:#f0cf8e;color:#8a5a00}.chip.nref{background:#e0f7fb;border-color:#9ddbe6;color:#0e6170;font-size:13px;padding:1px 9px}
+.rtags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{border:1px solid #c9d1ea;background:#eef1fb;color:#2b3a8c;border-radius:999px;padding:4px 12px;font:700 14px Inter,sans-serif;cursor:pointer}.tag:hover{background:#dfe5fb}.tag.les{background:#f2ecff;border-color:#cfc0fb;color:#5b21b6}
+.rhero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0;background:linear-gradient(120deg,#0e7490,#4f46e5);border-radius:var(--r);padding:22px;color:#fff}
+.rhero div{display:flex;flex-direction:column}.rhero b{font-size:30px;line-height:1.1}.rhero span{font-size:15px;font-weight:600;opacity:.92}
+.rbar{display:grid;grid-template-columns:2fr 1fr 1fr .8fr .8fr auto;gap:10px;align-items:center;margin-bottom:10px}
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.srcgrid .card+.card{margin-top:0}.srcgrid h3{font-size:18px;margin:0 0 8px}
+.srcl{list-style:none;padding:0;margin:0}.srcl li{display:flex;gap:10px;align-items:center;font-size:16px;padding:5px 0;border-top:1px solid #eef0f6}.srcl li span:nth-child(2){flex:1}
+.dot{width:10px;height:10px;border-radius:50%}.dot.on{background:#16a34a}.dot.off{background:#dc2626}
+.btn.sm{padding:6px 14px;font-size:15px}
+.rsum{display:flex;flex-wrap:wrap;gap:22px;font-size:17px;margin:14px 0 16px;color:var(--ink)}.rsum b{font-size:20px}.rsum .nwc{color:#c2410c}
+.rtw{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:6px}
+.rt{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}.rt th:nth-child(1){width:66px}.rt th:nth-child(3){width:150px}.rt th:nth-child(4){width:104px}.rt th:nth-child(5){width:140px}.rt th:nth-child(6){width:96px}.rt th{background:#151d47;color:#fff;text-align:left;font-size:14px;padding:11px 14px;font-weight:700}
+.rt td{padding:9px 12px;border-top:1px solid #e8ebf3;vertical-align:top}.rt tr:hover td{background:#f6f7fd}
+.rt td:first-child{border-left:5px solid var(--c)}.rt .d{white-space:nowrap;font-weight:700;color:var(--ink);width:56px}
+.rt .tt a{color:var(--ink);font-weight:700;text-decoration:none;line-height:1.4}.rt .tt a:hover{color:#4f46e5;text-decoration:underline}
+.rt td.tg .tag{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 0 4px}.rt .tag.les{margin:0 4px 4px 0}.rt td.tg .tag+.tag,.rt .tag.les+.tag.les{margin-left:5px}.rt td{white-space:normal}.rt .les{white-space:nowrap}.rt .tag{font-size:13px;padding:2px 9px}
+.rt .s{font-weight:600;font-size:15px}.rt .ad{white-space:nowrap;font-weight:700;color:color-mix(in srgb,var(--c) 75%,#000)}
+.nw{background:#ea580c;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:7px;vertical-align:2px}
+.ja{background:#fde8ea;color:#b4232c;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:7px;vertical-align:2px}.mr{margin-right:5px}
+@media(max-width:800px){.rt .hm{display:none}.rt{table-layout:auto}}@media(max-width:1200px){.rt th:nth-child(5),.rt td.tg{display:none}}
+.ihead{display:flex;justify-content:space-between;align-items:center;gap:12px}.ihead select{width:auto;font-weight:700}
+.ihero{background:linear-gradient(120deg,#f59e0b,#ea580c 45%,#be185d);color:#fff;border-radius:var(--r);padding:28px 30px;margin:14px 0 20px}
+.ihero h1{color:#fff;font-size:34px;line-height:1.2;margin:10px 0 8px}.ihero .lead{color:#fff;font-size:18px;margin:0}
+.ihero .nx{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
+.igrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.icard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--r);padding:20px 22px;box-shadow:0 1px 3px rgba(13,20,51,.06);display:flex;flex-direction:column}
+.itop{display:flex;align-items:center;gap:10px}.inum{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center}
+.icard h3{font-size:21px;margin:12px 0 8px;line-height:1.3}
+.ib{margin:0;padding-left:20px;font-size:17px}.ib li{margin:6px 0;line-height:1.5}.ib li.try{color:#0e5132}
+.ifoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.sref{border:1px solid #c9d1ea;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;color:#1f2a6b;text-decoration:none;background:#fff}.sref:hover{background:#eef1fb}
+.irow{margin-top:16px}.itr{border-top:6px solid #4f46e5}.itd{border-top:6px solid #16a34a}.itd p,.ijp p{font-size:17px;margin:6px 0 0}
+.ijp{border-top:6px solid #dc2626;margin-top:16px}
+@media(max-width:900px){.igrid{grid-template-columns:1fr}.ihero h1{font-size:26px}}
+.ltabs{display:flex;gap:4px;flex-wrap:nowrap;margin:16px 0 0;padding:6px;background:#151d47;border-radius:16px;position:sticky;top:0;z-index:5}
+.ltabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:#cfd6f6;font:700 15px Inter,sans-serif;padding:11px 6px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.ltabs button:hover{background:rgba(255,255,255,.1);color:#fff}.ltabs button.on{background:#fff;color:#151d47;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ltabs .n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:12px}.ltabs .on .n{background:var(--c);color:#fff}.ltabs .ok .n{background:#16a34a;color:#fff}
+.tabbody{margin-top:6px}.tabbody .sec{margin-top:18px}
+.tabnav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:2px solid var(--line)}
+.mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 6px}
+.mtabs button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:600 15px Inter,sans-serif;color:var(--ink);min-height:64px}
+.mtabs button:hover{border-color:var(--c)}.mtabs button.on{border-color:var(--c);background:var(--c);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.mtabs .mi{font-size:22px}.mtabs .mt{flex:1;line-height:1.3}.mtabs .mc{font-weight:800;font-size:14px;opacity:.85}
+.srclist{list-style:none;padding:0;margin:8px 0 0}.srclist li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #eef0f6;font-size:17px}.srclist li:first-child{border-top:0}
+.srclist a{font-weight:700;color:#1f2a6b;text-decoration:none}.srclist a:hover{text-decoration:underline}.srclist span{color:var(--ink2);font-size:15px;white-space:nowrap}
+.t-src{border-top:6px solid #0e7490}
+@media(max-width:1100px){.mtabs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.ltabs{overflow-x:auto;flex-wrap:nowrap}.ltabs button{flex:none;font-size:14px;padding:9px 10px}.mtabs{grid-template-columns:1fr}}
+@media(max-width:800px){.rbar{grid-template-columns:1fr 1fr}.rbar input{grid-column:1/-1}.rhero{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell"><aside><div class="brand"><span class="logo">🧭</span><div>FDE Academy<small id="upd">Loading…</small></div></div><nav id="nav"></nav><div class="stats" id="kpis"></div></aside>
+<main id="main"><div class="empty">Loading…</div></main></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const CFG = { owner: 'Far2Kind', repo: 'fde-center', webhook: 'https://maxim-elchanski.app.n8n.cloud/webhook/fde-progress' };
+const AREAS = ['Customer & business', 'Coding', 'Data', 'LLM apps', 'Cloud & deployment', 'Security & governance', 'Delivery'];
+const SHORT = { 'Customer & business': 'Customer', 'Coding': 'Coding', 'Data': 'Data', 'LLM apps': 'LLM apps', 'Cloud & deployment': 'Cloud', 'Security & governance': 'Security', 'Delivery': 'Delivery' };
+const TABS = [['insights', '💡 Insights'], ['course', '🎓 Course'], ['today', '☀️ Today'], ['quiz', '✅ Quiz'], ['skills', '🕸️ Skill map'], ['jobs', '💼 Job market'], ['weekly', '📅 Weekly'], ['reading', '📚 Reading'], ['archive', '🗂️ Archive'], ['refs', '🔎 References']];
+const S = { fdc: null, prog: null, course: null, tab: 'course', quiz: {}, fb: {}, lesson: null, lq: {}, refs: null, rq: { q: '', area: '', cat: '', lang: '', fresh: '', n: 100 }, dg: 0 };
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const $ = (id) => document.getElementById(id);
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 3500); };
+const list = (a) => '<ul class="b">' + (a || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+const chip = (t, c) => t ? '<span class="chip ' + (c || '') + '">' + esc(t) + '</span>' : '';
+const pct = (v) => v == null ? '–' : v + '%';
+
+async function getJson(path) {
+  const urls = ['https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + path, path + '?t=' + Date.now()];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, u.startsWith('https://api') ? { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' } : { cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  return null;
+}
+
+function token() {
+  let t = store.get('fde_token', '');
+  if (!t) {
+    t = (window.prompt ? (() => { try { return prompt('Dashboard token (from your n8n setup):'); } catch (e) { return ''; } })() : '') || '';
+    if (t) store.set('fde_token', t.trim());
+  }
+  return store.get('fde_token', '');
+}
+
+async function send(events, label) {
+  const t = token();
+  if (!t) { toast('Add your dashboard token in the Reading tab settings first'); return null; }
+  try {
+    const r = await fetch(CFG.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, events }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || j.ok === false) { toast('Token rejected. Check it in Reading → Settings'); return null; }
+    if (j.progress) { S.prog = j.progress; renderKpis(); }
+    toast(label || 'Saved');
+    return j;
+  } catch (e) { toast('Could not reach n8n. Your answer is kept on this device.'); return null; }
+}
+
+const AREA_COLOR = { 'Customer & business': '#ea580c', 'Coding': '#2563eb', 'Data': '#0891b2', 'LLM apps': '#7c3aed', 'Cloud & deployment': '#16a34a', 'Security & governance': '#dc2626', 'Delivery': '#b45309' };
+const AREA_ICON = { 'Customer & business': '🤝', 'Coding': '💻', 'Data': '🗄️', 'LLM apps': '🧠', 'Cloud & deployment': '☁️', 'Security & governance': '🔐', 'Delivery': '🚚' };
+const col = (a) => AREA_COLOR[a] || '#4f46e5';
+const area = (a) => a ? '<span class="chip area" style="--c:' + col(a) + '"><i></i>' + esc(a) + '</span>' : '';
+const ring = (p, label, color, track) => {
+  const r = 62, c = 2 * Math.PI * r;
+  return '<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + (track || 'rgba(255,255,255,.22)') + '" stroke-width="14"/>'
+    + '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + (color || '#ffc93c') + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (c * p / 100) + ' ' + c + '"/></svg>'
+    + '<div class="v"><div>' + p + '%<small>' + esc(label) + '</small></div></div></div>';
+};
+
+function renderKpis() {
+  const p = S.prog || {};
+  const st = p.streak || {}, q = (p.quiz || {});
+  const due = ((S.fdc || {}).today || {}).due_count;
+  const total = ((S.course || {}).lessons || []).length;
+  $('kpis').innerHTML = [
+    ['🎓 ' + doneSet().size + '/' + total, 'lessons done'],
+    ['🔥 ' + (st.current || 0), (st.current === 1 ? 'day' : 'days') + ' streak'],
+    ['🎯 ' + pct((q.last7 || {}).accuracy), 'quiz, 7 days'],
+    ['🔁 ' + (due == null ? 0 : due), 'repeats due']
+  ].map(([b, s]) => '<div class="stat"><b>' + esc(b) + '</b><span>' + esc(s) + '</span></div>').join('');
+}
+
+function nav() {
+  $('nav').innerHTML = TABS.map(([k, l]) => { const ic = l.split(' ')[0], tx = l.slice(ic.length + 1);
+    return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '"><span class="ic">' + ic + '</span>' + esc(tx) + '</button>'; }).join('');
+}
+
+// ---------- Course
+function doneSet() {
+  const ids = new Set((((S.prog || {}).course || {}).done || []).map((d) => d.id));
+  Object.keys(store.get('course_done', {})).forEach((k) => ids.add(k));
+  return ids;
+}
+function courseState() {
+  const L = (S.course || {}).lessons || [];
+  const done = doneSet();
+  const cur = L.find((l) => !done.has(l.id)) || null;
+  return { L, done, cur, unlocked: () => true };
+}
+function heroCard(compact) {
+  const c = S.course;
+  if (!c) return '';
+  const { L, done, cur } = courseState();
+  const p = Math.round(100 * done.size / L.length);
+  const st = (S.prog || {}).streak || {};
+  const mod = cur ? (c.modules || []).find((m) => m.id === cur.module) : null;
+  return '<div class="hero"><div>'
+    + (cur ? '<span class="nx">' + (done.size ? '▶ Continue learning' : '✨ Start here') + ' · Lesson ' + cur.order + ' of ' + L.length + '</span>'
+      + (compact ? '<h2>' : '<h1>') + esc(cur.title) + (compact ? '</h2>' : '</h1>')
+      + '<div class="eyebrow">' + area(cur.area) + '<span>' + esc(cur.module + ' · ' + (mod ? mod.title : '')) + '</span><span>⏱️ ' + esc(((cur.exercise || {}).minutes || 45)) + ' min exercise</span></div>'
+      + '<p class="lead">' + esc(cur.summary || cur.objectives) + '</p>'
+      + '<div class="row"><button class="btn" data-open="' + esc(cur.id) + '">' + (done.size ? 'Continue lesson' : 'Start lesson 1') + ' →</button></div>'
+      : '<span class="nx">🎉 Course complete</span><h1>All ' + L.length + ' lessons done</h1>')
+    + '<div class="pills"><span class="pill">🎓 ' + done.size + ' / ' + L.length + ' lessons</span><span class="pill">📦 ' + (c.modules || []).length + ' modules</span><span class="pill">🔥 ' + (st.current || 0) + ' day streak</span></div>'
+    + '</div>' + ring(p, 'complete') + '</div>';
+}
+function vCourse() {
+  const c = S.course;
+  if (!c || !(c.lessons || []).length) return '<div class="empty">The course is being generated. Reload in a few minutes.</div>';
+  if (S.lesson) return vLesson(c.lessons.find((l) => l.id === S.lesson));
+  const { L, done, cur, unlocked } = courseState();
+  let h = '<div class="eyebrow">🎓 ' + esc(c.title) + '</div><h1 style="margin-bottom:18px">Your learning path</h1>' + heroCard(false);
+  h += '<p class="muted" style="margin-top:16px">✅ Pass rule: ' + esc(c.pass_rule) + '. Every lesson is open: pick any one you like.</p>';
+  const mods = c.modules || [];
+  const mid = mods.some((m) => m.id === S.mod) ? S.mod : ((cur && cur.module) || (mods[0] || {}).id);
+  h += '<div class="mtabs" role="tablist">' + mods.map((m, mi) => { const ls = L.filter((l) => l.module === m.id), md = ls.filter((l) => done.has(l.id)).length;
+    return '<button role="tab" data-mod="' + esc(m.id) + '" class="' + (m.id === mid ? 'on' : '') + '" style="--c:' + col(m.area) + '"><span class="mi">' + (AREA_ICON[m.area] || '') + '</span><span class="mt"><b>M' + (mi + 1) + '</b> ' + esc(m.title) + '</span><span class="mc">' + md + '/' + ls.length + '</span></button>'; }).join('') + '</div>';
+  h += mods.filter((m) => m.id === mid).map((m) => { const mi = mods.indexOf(m);
+    const ls = L.filter((l) => l.module === m.id);
+    const md = ls.filter((l) => done.has(l.id)).length;
+    const mp = Math.round(100 * md / ls.length);
+    return '<section class="mod ' + (cur && cur.module === m.id ? 'cur' : '') + '" style="--c:' + col(m.area) + '">'
+      + '<div class="mhead"><div class="mnum">' + (AREA_ICON[m.area] || mi + 1) + '</div><div><div class="muted" style="font-weight:700;font-size:14px">MODULE ' + (mi + 1) + ' · ' + esc(m.area) + '</div><h3>' + esc(m.title) + '</h3></div>'
+      + '<div class="mprog">' + md + '/' + ls.length + '<div class="bar"><i style="width:' + mp + '%"></i></div></div></div>'
+      + '<ol class="path">' + ls.map((l, i) => {
+        const isD = done.has(l.id), isC = cur && cur.id === l.id, open = unlocked(l);
+        const cls = isD ? 'd' : isC ? 'c' : '';
+        const nref = refsFor(l.id).length;
+        return '<li class="' + cls + '"><span class="node">' + (isD ? '✓' : (i + 1)) + '</span>'
+          + '<div><a class="t" href="#course" data-open="' + esc(l.id) + '">' + esc(l.title) + '</a>' + (nref ? ' <span class="chip nref">📰 ' + nref + (nref === 1 ? ' article' : ' articles') + '</span>' : '')
+          + (isC ? '<div class="muted">Up next · ' + esc(l.summary || '') + '</div>' : '') + '</div>'
+          + (isC ? '<button class="btn" data-open="' + esc(l.id) + '">Continue</button>' : !isD ? '<button class="btn ghost sm" data-open="' + esc(l.id) + '">Open</button>' : '<span class="m">' + esc(((l.exercise || {}).minutes || '') + (l.exercise ? ' min' : '')) + '</span>') + '</li>'; }).join('')
+      + '</ol></section>';
+  }).join('');
+  return h;
+}
+function vLesson(l) {
+  if (!l) { S.lesson = null; return vCourse(); }
+  const { done } = courseState();
+  const ans = Object.assign({}, store.get('lq_' + l.id, {}), S.lq[l.id] || {});
+  S.lq[l.id] = ans;
+  const qz = l.quiz || [];
+  const score = qz.filter((q) => ans[q.qid] && ans[q.qid].correct).length;
+  const answered = Object.keys(ans).length;
+  const exDone = store.get('ex_' + l.id, false);
+  const steps = store.get('steps_' + l.id, {});
+  const stepCount = Object.values(steps).filter(Boolean).length;
+  const tfText = store.get('tf_' + l.id, '');
+  const ex = l.exercise || {}, we = l.worked_example || {};
+  const passed = answered === qz.length && score >= 4;
+  const isDone = done.has(l.id);
+  const tfParts = String(l.think_first || '').replace(/^\s*Question:\s*/i, '').split(/\s*Answer:\s*/i);
+  const tfQ = tfParts[0], tfA = tfParts.slice(1).join(' ');
+  const mod = (S.course.modules || []).find((m) => m.id === l.module) || {};
+  const read = store.get('read_' + l.id, {});
+  const T = [
+    ['think', '🤔', 'Think', !!tfText.trim()], ['learn', '📘', 'Learn', !!read.c], ['example', '🏪', 'Example', !!read.e],
+    ['practice', '🛠️', 'Practice', exDone], ['quiz', '✅', 'Quiz ' + answered + '/' + qz.length, answered === qz.length],
+    ['sources', '🔗', 'Sources', false], ['finish', '🏁', 'Finish', isDone]];
+  const tab = T.some((t) => t[0] === S.ltab) ? S.ltab : 'think';
+  const ti = T.findIndex((t) => t[0] === tab);
+  const head = (ico, bg, label) => '<h2 class="sec"><span class="hi" style="background:' + bg + '">' + ico + '</span>' + label + '</h2>';
+  const B = {};
+  B.think = head('🤔', '#7c3aed', 'Think first')
+    + '<div class="card t-why"><h3>🎯 Why it matters</h3><p>' + esc(l.why_it_matters) + '</p><p><b>Builds on:</b> ' + esc(l.builds_on) + '</p></div>'
+    + '<div class="card t-think"><p class="lead" style="font-weight:700;margin-top:0">' + esc(tfQ) + '</p>'
+    + '<textarea id="tf" data-lesson="' + esc(l.id) + '" placeholder="Write your answer before reading on">' + esc(tfText) + '</textarea>'
+    + (tfA ? '<details><summary>Show a model answer</summary><p>' + esc(tfA) + '</p></details>' : '') + '</div>';
+  B.learn = head('📘', '#2563eb', 'Learn the concepts')
+    + '<div class="concepts">' + (l.concepts || []).map((c, i) => '<div class="concept"><span class="num">' + (i + 1) + '</span><div><h3>' + esc(c.title) + '</h3><p style="margin:0">' + esc(c.explain) + '</p></div></div>').join('') + '</div>'
+    + ((l.key_terms || []).length ? '<h3 style="margin-top:24px">🔑 Key terms</h3><div class="terms">' + l.key_terms.map((k) => '<div class="term"><b>' + esc(k.term) + '</b>' + esc(k.meaning) + '</div>').join('') + '</div>' : '')
+    + '<div class="row"><button class="btn ghost" data-read="c" data-lesson="' + esc(l.id) + '">' + (read.c ? '✓ Concepts read' : 'Mark concepts as read') + '</button></div>';
+  B.example = head('🏪', '#0891b2', 'Worked example')
+    + '<div class="card t-ex"><h3>' + esc(we.title) + '</h3><p>' + esc(we.context) + '</p><ol class="b">' + (we.steps || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>'
+    + '<div class="row"><button class="btn ghost" data-read="e" data-lesson="' + esc(l.id) + '">' + (read.e ? '✓ Example read' : 'Mark example as read') + '</button></div></div>';
+  B.practice = head('🛠️', '#16a34a', 'Practice')
+    + '<div class="card t-do"><div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">' + esc(ex.title) + '</h3><span class="chip g">' + stepCount + ' / ' + (ex.steps || []).length + ' steps</span></div><p>' + esc(ex.setup) + '</p>'
+    + (ex.steps || []).map((x, i) => '<label class="check"><input type="checkbox" data-step="' + esc(l.id) + '" data-i="' + i + '" ' + (steps[i] ? 'checked' : '') + '><span><b>Step ' + (i + 1) + '.</b> ' + esc(x) + '</span></label>').join('')
+    + (ex.starter_code ? '<div class="row" style="justify-content:space-between"><h3 style="margin:0">💻 Starter code</h3><button class="btn ghost" data-copy="' + esc(l.id) + '">Copy code</button></div><pre><code>' + esc(ex.starter_code) + '</code></pre>' : '')
+    + '<div class="kv"><b>📦 Deliverable</b><span>' + esc(ex.deliverable) + '</span><b>🏁 Done when</b><span>' + esc(ex.done_when) + '</span></div>'
+    + '<label class="check" style="margin-top:14px"><input type="checkbox" id="exDone" data-lesson="' + esc(l.id) + '" ' + (exDone ? 'checked' : '') + '><span><b>I finished the exercise</b></span></label></div>';
+  B.quiz = head('✅', '#4f46e5', 'Check your understanding')
+    + '<p class="muted" style="margin-top:-6px"><b>' + answered + ' of ' + qz.length + '</b> answered · <b>' + score + '</b> correct · pass mark 4</p>'
+    + qz.map((q, i) => { const a = ans[q.qid];
+      return '<div class="card t-quiz"><div class="muted" style="font-weight:700">Question ' + (i + 1) + ' of ' + qz.length + '</div><h3>' + esc(q.question) + '</h3>' + (q.options || []).map((o, k) => {
+        const cls = a ? (k === q.answer ? 'ok' : (k === a.pick ? 'bad' : '')) : '';
+        return '<button class="opt ' + cls + '" data-lq="' + esc(l.id) + '" data-i="' + i + '" data-k="' + k + '" ' + (a ? 'disabled' : '') + '><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + esc(o) + '</span></button>'; }).join('')
+        + (a ? '<div class="fb ' + (a.correct ? 'ok' : 'bad') + '"><b>' + (a.correct ? '🎉 Correct!' : '💡 Not quite. This one comes back in your daily repeats.') + '</b> ' + esc(q.explanation) + '</div>' : '') + '</div>'; }).join('');
+  const docs = l.sources || [];
+  B.sources = head('🔗', '#0e7490', 'Sources')
+    + '<div class="card t-src"><h3>📚 Official docs and references</h3>' + (docs.length ? '<ul class="srclist">' + docs.map((d) => '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + ' ↗</a><span>' + esc(String(d.url).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</span></li>').join('') + '</ul>' : '<p>No sources listed for this lesson.</p>') + '</div>'
+    + (refsFor(l.id).length ? '<h3 style="margin-top:22px">📰 Latest from the field</h3>' + refTable(refsFor(l.id).slice(0, 8), false) : '');
+  B.finish = head('🏁', '#f59e0b', 'Finish the lesson')
+    + '<div class="card t-fin">'
+    + '<div class="done-line">' + (passed ? '✅ Quiz passed, ' + score + '/5' : (answered === qz.length ? '❌ Quiz ' + score + '/5. You need 4. Review the concepts and retake.' : '⬜ Quiz: answer all ' + qz.length + ' questions')) + '</div>'
+    + '<div class="done-line">' + (exDone ? '✅ Exercise done' : '⬜ Exercise not marked done yet') + '</div>'
+    + '<p style="margin-top:14px"><b>Reflection</b> (optional)</p><textarea id="refl" data-lesson="' + esc(l.id) + '" placeholder="One thing you learned or got stuck on">' + esc(store.get('refl_' + l.id, '')) + '</textarea>'
+    + '<div class="row">' + (answered === qz.length && !passed ? '<button class="btn ghost" data-retake="' + esc(l.id) + '">Retake quiz</button>' : '')
+    + (isDone ? '<button class="btn" data-next="1">Next lesson →</button>' : '<button class="btn" data-complete="' + esc(l.id) + '" ' + (passed && exDone ? '' : 'disabled') + '>🎓 Complete lesson</button>') + '</div>'
+    + (l.next_preview ? '<p class="muted" style="margin-top:14px"><b>Up next:</b> ' + esc(String(l.next_preview).replace(/^\s*Next:\s*/i, '')) + '</p>' : '')
+    + '</div>';
+  const nav2 = '<div class="tabnav">' + (ti > 0 ? '<button class="btn ghost" data-ltab="' + T[ti - 1][0] + '">← ' + esc(T[ti - 1][2]) + '</button>' : '<span></span>')
+    + (ti < T.length - 1 ? '<button class="btn" data-ltab="' + T[ti + 1][0] + '">' + esc(T[ti + 1][2]) + ' →</button>' : '') + '</div>';
+  return '<div class="read" style="--c:' + col(l.area) + '">'
+    + '<div class="lbanner"><div class="row" style="margin:0 0 6px;justify-content:space-between"><button class="btn ghost" data-back="1">← Learning path</button>' + (isDone ? '<span class="chip g">✓ Completed</span>' : '') + '</div>'
+    + '<div class="eyebrow">' + area(l.area) + '<span>' + esc('Module ' + l.module.slice(1) + ' · ' + (mod.title || '')) + '</span><span>· Lesson ' + l.order + ' of ' + S.course.lessons.length + '</span><span>· ⏱️ ' + esc(ex.minutes || 45) + ' min</span></div>'
+    + '<h1>' + esc(l.title) + '</h1><p class="lead">' + esc(l.summary) + '</p></div>'
+    + '<div class="ltabs" role="tablist">' + T.map((t, i) => '<button role="tab" data-ltab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + (t[3] ? ' ok' : '') + '"><span class="n">' + (t[3] ? '✓' : i + 1) + '</span>' + t[1] + ' ' + esc(t[2]) + '</button>').join('') + '</div>'
+    + '<div class="tabbody">' + B[tab] + nav2 + '</div></div>';
+}
+
+async function completeLesson(id) {
+  const l = S.course.lessons.find((x) => x.id === id);
+  const ans = S.lq[id] || {};
+  const score = (l.quiz || []).filter((q) => ans[q.qid] && ans[q.qid].correct).length;
+  const ev = (l.quiz || []).filter((q) => ans[q.qid]).map((q) => ({ type: 'quiz', qid: q.qid, topic: l.title, skill_area: l.area, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation,
+    my_answer: q.options[ans[q.qid].pick], correct: ans[q.qid].correct, repeat: false, interval_days: 0 }));
+  ev.push({ type: 'lesson', lesson_id: id, title: l.title, module: l.module, skill_area: l.area, status: 'done', quiz_score: score, exercise_done: true, reflection: store.get('refl_' + id, '') });
+  const r = await send(ev, 'Lesson ' + id + ' complete');
+  const cd = store.get('course_done', {}); cd[id] = { score, date: new Date().toISOString().slice(0, 10), synced: !!r }; store.set('course_done', cd);
+  render();
+}
+
+
+// ---------- Insights
+function vInsights() {
+  const D = ((S.refs || {}).digests) || [];
+  if (!D.length) return '<div class="eyebrow">💡 Daily insights</div><h1>What changed yesterday</h1><div class="empty">The first digest is written by the crawler at 05:30 JST. It summarizes everything new from the day before.</div>';
+  const d = D[Math.min(S.dg, D.length - 1)];
+  const L = (S.course || {}).lessons || [];
+  const day = (x) => new Date(x + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const src = (r) => { const n = {}; return (r || []).map((x) => { n[x.source] = (n[x.source] || 0) + 1; return '<a class="sref" href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + esc(x.title) + '">' + esc(x.source) + (n[x.source] > 1 ? ' ' + n[x.source] : '') + ' ↗</a>'; }).join(''); };
+  const les = (ids) => (ids || []).filter((id) => L.some((y) => y.id === id)).map((id) => '<button class="tag les" data-open="' + esc(id) + '">🎓 ' + esc(id + ' ' + L.find((y) => y.id === id).title) + '</button>').join('');
+  let h = '<div class="ihead"><div class="eyebrow">💡 Daily insights · ' + esc(day(d.date)) + '</div>'
+    + (D.length > 1 ? '<select data-dg="1">' + D.map((x, i) => '<option value="' + i + '"' + (i === S.dg ? ' selected' : '') + '>' + esc(day(x.date)) + '</option>').join('') + '</select>' : '') + '</div>'
+    + '<div class="ihero"><span class="nx">📰 ' + d.items + ' new articles reviewed · ' + (d.insights || []).length + ' insights</span><h1>' + esc(d.headline) + '</h1><p class="lead">' + esc(d.summary) + '</p></div>';
+  h += '<div class="igrid">' + (d.insights || []).map((x, i) => '<div class="icard" style="--c:' + col(x.skill_area) + '"><div class="itop"><span class="inum">' + (i + 1) + '</span>' + area(x.skill_area) + '</div>'
+    + '<h3>' + esc(x.title) + '</h3><ul class="ib"><li><b>What:</b> ' + esc(x.what) + '</li><li><b>Why it matters:</b> ' + esc(x.why) + '</li><li class="try"><b>👉 Try:</b> ' + esc(x.action) + '</li></ul>'
+    + '<div class="ifoot">' + les(x.lessons) + src(x.refs) + '</div></div>').join('') + '</div>';
+  h += '<div class="two irow"><div class="card itr"><h3>📈 Trends</h3><ul class="ib">' + (d.trends || []).map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>'
+    + '<div class="card itd"><h3>⏱️ Try today (30 min)</h3><p>' + esc(d.try_today) + '</p></div></div>';
+  if (d.japan) h += '<div class="card ijp"><h3>🇯🇵 Japan watch</h3><p>' + esc(d.japan) + '</p><div class="ifoot">' + src(d.japan_refs) + '</div></div>';
+  return h;
+}
+
+// ---------- References
+function refsFor(id) { return (((S.refs || {}).items) || []).filter((x) => (x.lessons || []).includes(id)); }
+function refCard(x) {
+  return '<div class="ref" style="--c:' + col(x.skill_area) + '"><div class="rmeta">' + area(x.skill_area) + '<span class="src">' + esc(x.source) + '</span><span class="dt">' + esc(x.date) + '</span>'
+    + (x.lang === 'ja' ? '<span class="chip">🇯🇵 JA</span>' : '') + (x.relevance >= 4 ? '<span class="chip must">⭐ Must read</span>' : '') + '</div>'
+    + '<h3><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + ' ↗</a></h3>'
+    + (x.original_title ? '<div class="ot">' + esc(x.original_title) + '</div>' : '')
+    + '<p>' + esc(x.summary) + '</p>'
+    + '<div class="rtags">' + (x.tags || []).map((t) => '<button class="tag" data-rtag="' + esc(t) + '">#' + esc(t) + '</button>').join('')
+    + (x.lessons || []).map((id) => { const l = ((S.course || {}).lessons || []).find((y) => y.id === id); return l ? '<button class="tag les" data-open="' + esc(id) + '">🎓 ' + esc(id + ' ' + l.title) + '</button>' : ''; }).join('') + '</div></div>';
+}
+function isNew(x) { const u = ((S.refs || {}).updated || '').slice(0, 10); return !!x.added && x.added >= u; }
+function refTable(rows, withLessons) {
+  const L = (S.course || {}).lessons || [];
+  return '<div class="rtw"><table class="rt"><thead><tr><th>Date</th><th>Article</th><th class="hm">Source</th><th class="hm">Area</th><th class="hm">Tags</th>' + (withLessons ? '<th class="hm">Lessons</th>' : '') + '</tr></thead><tbody>'
+    + rows.map((x) => '<tr style="--c:' + col(x.skill_area) + '"><td class="d">' + esc(String(x.date).slice(5).replace('-', '/')) + '</td>'
+      + '<td><div class="tt">' + (isNew(x) ? '<span class="nw">NEW</span>' : '') + (x.relevance >= 5 ? '<span class="mr">⭐</span>' : '') + (x.lang === 'ja' ? '<span class="ja">JA</span>' : '')
+      + '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + esc(x.summary) + '">' + esc(x.title) + '</a></div></td>'
+      + '<td class="hm s">' + esc(x.source) + '</td><td class="hm"><span class="ad" title="' + esc(x.skill_area) + '">' + (AREA_ICON[x.skill_area] || '') + ' ' + esc(String(x.skill_area || '').split(' ')[0]) + '</span></td>'
+      + '<td class="hm tg">' + (x.tags || []).slice(0, 1).map((t) => '<button class="tag" data-rtag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</td>'
+      + (withLessons ? '<td class="hm">' + (x.lessons || []).filter((id) => L.some((y) => y.id === id)).map((id) => '<button class="tag les" data-open="' + esc(id) + '" title="' + esc((L.find((y) => y.id === id) || {}).title) + '">' + esc(id) + '</button>').join('') + '</td>' : '')
+      + '</tr>').join('') + '</tbody></table></div>';
+}
+function fieldBlock(l, sec) {
+  const r = refsFor(l.id).slice(0, 5);
+  if (!r.length) return '';
+  return sec('field', '🔎', '#0891b2', 'Latest from the field') + refTable(r, false);
+}
+function vRefs() {
+  const R = S.refs || { items: [], sources: [] }, q = S.rq;
+  const items = R.items || [];
+  const words = q.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = items.filter((x) => (!q.area || x.skill_area === q.area) && (!q.cat || x.category === q.cat) && (!q.lang || x.lang === q.lang) && (!q.fresh || isNew(x))
+    && words.every((w) => (x.title + ' ' + (x.original_title || '') + ' ' + x.summary + ' ' + x.source + ' ' + (x.tags || []).join(' ') + ' ' + (x.lessons || []).join(' ')).toLowerCase().includes(w)));
+  const cats = [...new Set((R.sources || []).map((s) => s.category))].sort();
+  const opt = (k, v, lab) => '<option value="' + esc(v) + '"' + (q[k] === v ? ' selected' : '') + '>' + esc(lab) + '</option>';
+  const ok = (R.sources || []).filter((s) => s.ok).length;
+  let h = '<div class="eyebrow">🔎 Knowledge base</div><h1>References</h1>'
+    + '<div class="rsum"><span><b>' + items.length + '</b> articles</span><span><b class="nwc">' + items.filter(isNew).length + '</b> new</span><span><b>' + ok + '/' + (R.sources || []).length + '</b> sources live</span><span>Last crawl <b>' + esc(R.updated ? new Date(R.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–') + '</b></span></div>'
+    + '<div class="rbar"><input id="rfQ" placeholder="Search titles, summaries, sources, tags (try: mcp, evals, oauth, rag)" value="' + esc(q.q) + '">'
+    + '<select data-rf="area">' + opt('area', '', 'All skill areas') + Object.keys(AREA_COLOR).map((a) => opt('area', a, AREA_ICON[a] + ' ' + a)).join('') + '</select>'
+    + '<select data-rf="cat">' + opt('cat', '', 'All categories') + cats.map((c) => opt('cat', c, c)).join('') + '</select>'
+    + '<select data-rf="fresh">' + opt('fresh', '', 'All dates') + opt('fresh', 'new', '🆕 New only') + '</select>'
+    + '<select data-rf="lang">' + opt('lang', '', 'EN + JA') + opt('lang', 'en', 'English') + opt('lang', 'ja', '日本語') + '</select>'
+    + ((q.q || q.area || q.cat || q.lang || q.fresh) ? '<button class="btn ghost" data-rclear="1">Clear</button>' : '') + '</div>';
+  if (!items.length) h += '<div class="empty">The crawler has not saved references yet. They appear after the first daily run (05:30 JST).</div>';
+  else h += '<p class="muted"><b>' + hit.length + '</b> results</p>' + refTable(hit.slice(0, q.n), true)
+    + (hit.length > q.n ? '<div class="row"><button class="btn ghost" data-more="1">Show more</button></div>' : '');
+  h += '<h2 class="sec" style="margin-top:34px"><span class="hi" style="background:#4f46e5">📡</span>Sources we crawl daily</h2><div class="srcgrid">'
+    + cats.map((c) => '<div class="card"><h3>' + esc(c) + '</h3><ul class="srcl">' + (R.sources || []).filter((s) => s.category === c).map((s) =>
+      '<li><span class="dot ' + (s.ok ? 'on' : 'off') + '"></span><span>' + esc(s.name) + '</span><b>' + (s.items || 0) + '</b></li>').join('') + '</ul></div>').join('') + '</div>';
+  return h;
+}
+
+// ---------- Today
+function vToday() {
+  const t = (S.fdc || {}).today;
+  if (!t) return '<div class="empty">No content yet. Run the "FDE Daily Content" workflow in n8n once, then reload.</div>';
+  const s = t.skill_of_day || {}, u = t.use_case || {}, sc = t.scenario || {}, h = t.hands_on || {};
+  const done = store.get('task_' + t.date, false);
+  const fb = S.fb['scenario_' + t.date] || store.get('fb_scenario_' + t.date, null);
+  const hr = new Date().getHours();
+  return '<div class="eyebrow">📅 ' + esc(t.weekday + ', ' + t.date) + '</div><h1 style="margin-bottom:18px">' + (hr < 11 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ', Maxim</h1>'
+    + courseCard()
+    + '<h2><span class="hi" style="background:#2563eb">📰</span>Top 5 updates</h2><div class="news">'
+    + (t.news || []).map((n) => '<div class="nitem" style="--c:' + col(n.skill_area) + '"><h3 style="margin:0 0 4px"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + ' ↗</a></h3>'
+      + '<p style="margin:4px 0 10px">' + esc(n.summary) + '</p><div class="eyebrow">' + area(n.skill_area) + '<span>' + esc(n.source) + '</span></div></div>').join('')
+    + '</div>'
+    + '<div class="two" style="margin-top:28px">'
+    + '<div class="card c-warm"><h2 style="margin:0 0 10px"><span class="hi" style="background:#7c3aed">🔁</span>Warm-up</h2>' + area(s.area) + '<h3 style="margin-top:12px">' + esc(s.topic) + '</h3>' + list(s.explanation)
+      + '<p style="margin-top:14px"><b>Try this (5 min):</b> ' + esc(s.try_this) + '</p></div>'
+    + '<div class="card c-use"><h2 style="margin:0 0 10px"><span class="hi" style="background:#ea580c">🏭</span>Use case</h2>' + (u.industry ? '<span class="chip a">' + esc(u.industry) + '</span>' : '') + '<h3 style="margin-top:12px">' + esc(u.title) + '</h3><p>' + esc(u.customer_problem) + '</p>'
+      + '<p style="margin-top:12px"><b>Solution</b></p>' + list(u.solution) + '<p style="margin-top:12px"><b>Stack:</b> ' + esc((u.stack || []).join(', ')) + '</p>'
+      + '<p style="margin-top:12px"><b>Pitfalls</b></p>' + list(u.pitfalls) + '</div>'
+    + '</div><div class="two" style="margin-top:18px">'
+    + '<div class="card c-sc"><h2 style="margin:0 0 10px"><span class="hi" style="background:#0891b2">💬</span>Scenario</h2>' + area(sc.area) + '<h3 style="margin-top:12px">' + esc(sc.title) + '</h3><p>' + esc(sc.setup) + '</p><p class="lead" style="font-weight:700">' + esc(sc.question) + '</p>'
+      + '<details><summary>Hints</summary>' + list(sc.hints) + '</details>'
+      + '<textarea id="scAns" placeholder="What would you do? Write it like you would say it to the customer.">' + esc(store.get('draft_sc_' + t.date, '')) + '</textarea>'
+      + '<div class="row"><button class="btn" id="scSend">Submit for scoring</button></div>' + fbHtml(fb) + '</div>'
+    + '<div class="card c-task"><h2 style="margin:0 0 10px"><span class="hi" style="background:#16a34a">⏱️</span>30-minute task</h2>' + area(h.area) + '<h3 style="margin-top:12px">' + esc(h.title) + '</h3><p>' + esc(h.goal) + '</p>'
+      + '<ol class="b">' + (h.steps || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol><div class="kv"><b>Done when</b><span>' + esc(h.done_when) + '</span><b>Stretch</b><span>' + esc(h.stretch) + '</span></div>'
+      + '<div class="row"><button class="btn ' + (done ? 'ghost' : '') + '" id="taskDone" ' + (done ? 'disabled' : '') + '>' + (done ? '✓ Done today' : 'Mark as done') + '</button></div></div>'
+    + '</div>';
+}
+function courseCard() { return heroCard(true); }
+function fbHtml(fb) {
+  if (!fb) return '';
+  return '<div class="fb ' + (fb.score >= 4 ? 'ok' : fb.score <= 2 ? 'bad' : '') + '"><div class="score">' + esc(fb.score) + '/5</div><p>' + esc(fb.feedback) + '</p>'
+    + '<b>What an expert FDE adds</b>' + list(String(fb.what_expert_adds || '').split(/;\s*/).filter(Boolean))
+    + '<details><summary>Expert answer</summary><p>' + esc(fb.expert_answer) + '</p></details></div>';
+}
+
+// ---------- Quiz
+function vQuiz() {
+  const t = (S.fdc || {}).today;
+  if (!t || !(t.quiz || []).length) return '<div class="empty">No quiz yet today.</div>';
+  const saved = store.get('quiz_' + t.date, {});
+  S.quiz = Object.assign({}, saved, S.quiz);
+  const answered = Object.keys(S.quiz).length, total = t.quiz.length;
+  const correct = Object.values(S.quiz).filter((a) => a.correct).length;
+  return '<h2>✅ Quiz ' + esc(t.date) + '</h2><div class="row" style="margin:0 0 14px"><b>' + answered + '/' + total + ' answered, ' + correct + ' correct</b>'
+    + (store.get('quizsent_' + t.date, false) ? chip('saved to sheet', 'g') : '') + '</div>'
+    + t.quiz.map((q, i) => {
+      const a = S.quiz[q.qid];
+      return '<div class="card" style="margin-bottom:14px"><div>' + chip(q.skill_area) + (q.repeat ? chip('repeat, ' + q.interval_days + 'd', 'a') : '') + '<span class="muted">' + esc(q.topic) + '</span></div>'
+        + '<div class="lead">' + (i + 1) + '. ' + esc(q.question) + '</div>'
+        + (q.options || []).map((o, k) => {
+          const cls = a ? (k === q.answer ? 'ok' : (k === a.pick ? 'bad' : '')) : '';
+          return '<button class="opt ' + cls + '" data-q="' + i + '" data-k="' + k + '" ' + (a ? 'disabled' : '') + '>' + String.fromCharCode(65 + k) + '. ' + esc(o) + '</button>';
+        }).join('')
+        + (a ? '<div class="fb ' + (a.correct ? 'ok' : 'bad') + '"><b>' + (a.correct ? 'Correct.' : 'Not quite. It comes back tomorrow.') + '</b> ' + esc(q.explanation) + '</div>' : '')
+        + '</div>';
+    }).join('')
+    + '<div class="row"><button class="btn" id="quizSend" ' + (answered ? '' : 'disabled') + '>Save results</button><span class="muted">Results are also saved automatically when you finish.</span></div>';
+}
+function answer(i, k) {
+  const t = S.fdc.today, q = t.quiz[i];
+  if (S.quiz[q.qid]) return;
+  S.quiz[q.qid] = { pick: k, correct: k === q.answer };
+  store.set('quiz_' + t.date, S.quiz);
+  render();
+  if (Object.keys(S.quiz).length === t.quiz.length && !store.get('quizsent_' + t.date, false)) sendQuiz();
+}
+async function sendQuiz() {
+  const t = S.fdc.today;
+  const sent = store.get('quizsent_ids_' + t.date, []);
+  const ev = t.quiz.filter((q) => S.quiz[q.qid] && !sent.includes(q.qid)).map((q) => ({ type: 'quiz', qid: q.qid, topic: q.topic, skill_area: q.skill_area, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation,
+    my_answer: q.options[S.quiz[q.qid].pick], correct: S.quiz[q.qid].correct, repeat: !!q.repeat, interval_days: q.interval_days || 0 }));
+  if (!ev.length) { toast('Nothing new to save'); return; }
+  const r = await send(ev, 'Quiz saved');
+  if (r) { store.set('quizsent_ids_' + t.date, sent.concat(ev.map((e) => e.qid))); if (Object.keys(S.quiz).length === t.quiz.length) store.set('quizsent_' + t.date, true); render(); }
+}
+
+// ---------- Skills
+function radar(levels, before) {
+  const W = 520, H = 400, cx = W / 2, cy = H / 2 + 6, R = 140;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / AREAS.length; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; };
+  const poly = (lv) => AREAS.map((a, i) => pt(i, lv[a] || 0).join(',')).join(' ');
+  let g = '';
+  for (let l = 1; l <= 5; l++) g += '<polygon points="' + AREAS.map((a, i) => pt(i, l).join(',')).join(' ') + '" fill="none" stroke="#e3e3e3"/>';
+  AREAS.forEach((a, i) => { const [x, y] = pt(i, 5); g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="#e3e3e3"/>'; const [lx, ly] = pt(i, 6.05); g += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700" fill="#111">' + esc(SHORT[a]) + ' ' + (levels[a] || 0) + '</text>'; });
+  if (before) g += '<polygon points="' + poly(before) + '" fill="none" stroke="#9a5b00" stroke-dasharray="5 4" stroke-width="2"/>';
+  g += '<polygon points="' + poly(levels) + '" fill="rgba(11,87,208,.18)" stroke="#0b57d0" stroke-width="3"/>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Skill radar">' + g + '</svg>';
+}
+function trend(hist) {
+  if (!hist || hist.length < 2) return '<div class="empty">The trend line appears after your second rating or level change.</div>';
+  const W = 520, H = 260, P = 34;
+  const xs = (i) => P + i * (W - 2 * P) / (hist.length - 1), ys = (v) => H - P - (v - 1) * (H - 2 * P) / 4;
+  const avg = hist.map((h) => AREAS.reduce((s, a) => s + (h.levels[a] || 0), 0) / AREAS.length);
+  let g = '';
+  [1, 2, 3, 4, 5].forEach((v) => { g += '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="#eee"/><text x="8" y="' + (ys(v) + 4) + '" font-size="12" fill="#333">' + v + '</text>'; });
+  g += '<polyline fill="none" stroke="#0b57d0" stroke-width="3" points="' + avg.map((v, i) => xs(i) + ',' + ys(v)).join(' ') + '"/>';
+  g += '<text x="' + P + '" y="' + (H - 8) + '" font-size="12" fill="#333">' + esc(hist[0].date) + '</text><text x="' + (W - P) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="#333">' + esc(hist[hist.length - 1].date) + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Average level over time">' + g + '</svg>';
+}
+function vSkills() {
+  const p = S.prog || {}, lv = p.levels || {}, hist = p.level_history || [];
+  const cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const old = hist.filter((h) => h.date <= cut).pop() || (hist.length > 1 ? hist[0] : null);
+  const ba = (p.quiz || {}).by_area || {}, lp = p.last_practiced || {};
+  return '<h2>🕸️ Skill map</h2><div class="two"><div class="card"><h3>Levels now' + (old ? ' vs ' + esc(old.date) + ' (dashed)' : '') + '</h3><div class="fig">' + radar(lv, old && old.levels) + '</div></div>'
+    + '<div class="card"><h3>Average level over time</h3><div class="fig" style="height:280px">' + trend(hist) + '</div></div></div>'
+    + '<h2>Rate yourself and track practice</h2><div class="card"><table><thead><tr><th>Skill area</th><th>Level (click to update)</th><th>Quiz accuracy</th><th>Last practiced</th></tr></thead><tbody>'
+    + AREAS.map((a) => '<tr><td><b>' + esc(a) + '</b></td><td class="lv">' + [1, 2, 3, 4, 5].map((n) => '<button data-rate="' + esc(a) + '" data-lv="' + n + '" class="' + ((lv[a] || 0) === n ? 'on' : '') + '">' + n + '</button>').join('') + '</td>'
+      + '<td>' + ((ba[a] || {}).total ? pct(ba[a].accuracy) + ' <span class="muted">(' + ba[a].correct + '/' + ba[a].total + ')</span>' : '<span class="muted">no answers yet</span>') + '</td><td>' + esc(lp[a] || '–') + '</td></tr>').join('')
+    + '</tbody></table></div>';
+}
+
+// ---------- Jobs
+function vJobs() {
+  const j = (S.fdc || {}).jobs;
+  if (!j) return '<div class="empty">Job market data appears after the first daily run.</div>';
+  const top = j.top_skills || [], mx = Math.max(1, ...top.map((s) => s.share));
+  const filt = store.get('jobs_jp', false);
+  const posts = (j.postings || []).filter((p) => !filt || p.japan);
+  return '<h2>💼 FDE job market, ' + esc(j.date) + '</h2><div class="kpis" style="margin-bottom:14px"><div class="kpi"><b>' + j.total_postings + '</b><span>FDE-style postings scanned</span></div><div class="kpi"><b>' + j.japan_postings + '</b><span>in Japan</span></div><div class="kpi"><b>' + (j.by_company || []).length + '</b><span>companies</span></div></div>'
+    + '<div class="two"><div class="card"><h3>🎯 Gap: what postings ask vs your level</h3><table><thead><tr><th>Area</th><th class="n">Demand</th><th class="n">You</th><th>Gap</th></tr></thead><tbody>'
+    + (j.area_demand || []).map((d) => '<tr><td><b>' + esc(d.area) + '</b><div class="muted">' + esc((d.top_skills || []).join(', ')) + '</div></td><td class="n">' + d.demand_level + '</td><td class="n">' + d.my_level + '</td><td>'
+      + (d.gap > 0 ? chip('+' + d.gap, d.gap >= 1.5 ? 'r' : 'a') : chip('covered', 'g')) + '</td></tr>').join('') + '</tbody></table></div>'
+    + '<div class="card"><h3>📈 Most mentioned skills</h3>' + top.slice(0, 15).map((s) => '<div style="margin:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b>' + esc(s.skill) + '</b><span>' + s.share + '%'
+      + (s.change ? ' <span class="chip ' + (s.change > 0 ? 'g' : 'r') + '">' + (s.change > 0 ? '+' : '') + s.change + '</span>' : '') + (s.japan_count ? ' 🇯🇵 ' + s.japan_count : '') + '</span></div><div class="bar"><i style="width:' + (100 * s.share / mx) + '%"></i></div></div>').join('') + '</div></div>'
+    + '<h2>Postings</h2><div class="row" style="margin-bottom:10px"><label><input type="checkbox" id="jpOnly" style="width:auto" ' + (filt ? 'checked' : '') + '> Japan only</label></div>'
+    + '<div class="card"><table class="stack"><thead><tr><th>Company</th><th>Role</th><th>Location</th></tr></thead><tbody>'
+    + posts.map((p) => '<tr><td><b>' + esc(p.company) + '</b></td><td><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></td><td>' + (p.japan ? '🇯🇵 ' : '') + esc(p.location) + '</td></tr>').join('')
+    + '</tbody></table></div>';
+}
+
+// ---------- Weekly
+function vWeekly() {
+  const w = (S.fdc || {}).weekly || {}, p = S.prog || {};
+  const pf = w.portfolio, rp = w.roleplay, iv = w.interview, rv = w.review, li = w.linkedin;
+  const port = (p.portfolio || []).find((x) => pf && x.week === pf.week) || {};
+  const rps = (p.roleplays || []);
+  const fbR = S.fb.roleplay || null, fbI = S.fb.interview || null;
+  let h = '<h2>📅 This week</h2><div class="two">';
+  h += pf ? '<div class="card"><h3>🛠️ Portfolio build: ' + esc(pf.title) + '</h3>' + (pf.skill_areas || []).map((a) => chip(a)).join('') + '<p>' + esc(pf.problem) + '</p><p><b>Proves:</b> ' + esc(pf.why_it_matters) + '</p>'
+    + '<b>Scope</b>' + list(pf.scope) + '<p><b>Stack:</b> ' + esc((pf.stack || []).join(', ')) + '</p>'
+    + (pf.evenings || []).map((e) => '<details><summary>Evening ' + esc(e.evening) + ': ' + esc(e.goal) + '</summary>' + list(e.tasks) + '</details>').join('')
+    + '<p><b>Done when:</b> ' + esc(pf.done_when) + '</p><p class="muted">Folder: fde-portfolio/' + esc(pf.folder) + '</p>'
+    + '<div class="row"><select id="pfStatus" style="max-width:200px">' + ['planned', 'in progress', 'done'].map((s) => '<option ' + ((port.status || 'planned') === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select>'
+    + '<input id="pfUrl" placeholder="Repo or folder URL" value="' + esc(port.url || '') + '" style="flex:1"><button class="btn" id="pfSave">Save status</button></div></div>'
+    : '<div class="card empty">The Monday portfolio project appears here.</div>';
+  h += rp ? '<div class="card"><h3>🎭 Customer role-play: ' + esc(rp.title) + '</h3>' + chip(rp.type, 'a') + chip(rp.skill_area)
+    + '<p><b>' + esc((rp.customer || {}).name) + '</b>, ' + esc((rp.customer || {}).role) + ' at ' + esc((rp.customer || {}).company) + ' (' + esc((rp.customer || {}).industry) + ')</p><p>' + esc(rp.setup) + '</p>'
+    + '<div class="fb"><b>Customer:</b> ' + esc(rp.opening_line) + '</div><p><b>Your task:</b> ' + esc(rp.task) + '</p>'
+    + '<textarea id="rpAns" placeholder="Your reply to the customer">' + esc(store.get('draft_rp_' + rp.week, '')) + '</textarea><div class="row"><button class="btn" id="rpSend">Submit for scoring</button></div>' + fbHtml(fbR) + '</div>'
+    : '<div class="card empty">The Wednesday role-play appears here.</div>';
+  h += '</div><div class="two" style="margin-top:16px">';
+  h += iv ? '<div class="card"><h3>🎯 Interview practice: ' + esc(iv.title) + '</h3>' + chip(iv.format, 'a') + chip((iv.time_minutes || '') + ' min') + '<p>' + esc(iv.prompt) + '</p><b>Constraints</b>' + list(iv.constraints)
+    + (iv.starter_code ? '<pre><code>' + esc(iv.starter_code) + '</code></pre>' : '') + '<details><summary>Follow-ups</summary>' + list(iv.follow_ups) + '</details><details><summary>Rubric</summary>' + list(iv.rubric) + '</details>'
+    + '<textarea id="ivAns" placeholder="Your answer or code">' + esc(store.get('draft_iv_' + iv.week, '')) + '</textarea><div class="row"><button class="btn" id="ivSend">Submit for scoring</button></div>' + fbHtml(fbI) + '</div>'
+    : '<div class="card empty">The Friday interview practice appears here.</div>';
+  h += '<div class="card"><h3>📊 Role-play and interview scores</h3>' + (rps.length ? '<table><thead><tr><th>Date</th><th>Type</th><th>Scenario</th><th class="n">Score</th></tr></thead><tbody>'
+    + rps.slice(0, 15).map((r) => '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.scenario) + '</td><td class="n"><b>' + esc(r.score) + '/5</b></td></tr>').join('') + '</tbody></table>' : '<div class="muted">No scored answers yet.</div>') + '</div>';
+  h += '</div>';
+  if (rv) h += '<h2>🗓️ Sunday review ' + esc(rv.week) + '</h2><div class="card"><div class="lead">' + esc(rv.headline) + '</div><b>Wins</b>' + list(rv.wins) + '<p><b>Biggest gap:</b> ' + esc(rv.biggest_gap) + '</p><b>Focus next week</b>' + list(rv.focus_next_week) + '</div>';
+  if (li) h += '<h2>✍️ LinkedIn draft</h2><div class="card"><p style="white-space:pre-wrap">' + esc(li.draft) + '</p><div class="row"><button class="btn ghost" id="liCopy">Copy draft</button></div></div>';
+  return h;
+}
+
+// ---------- Reading
+function vReading() {
+  const rl = (S.prog || {}).reading_list || [];
+  const lv = (S.prog || {}).levels || {};
+  const weak = AREAS.slice().sort((a, b) => (lv[a] || 0) - (lv[b] || 0));
+  const next = weak.map((a) => rl.find((r) => r.skill_area === a && r.status === 'to read')).find(Boolean) || rl.find((r) => r.status === 'to read');
+  return '<h2>📚 Reading list</h2>' + (next ? '<div class="card" style="margin-bottom:14px"><b>Next up:</b> <a href="' + esc(next.url) + '" target="_blank" rel="noopener">' + esc(next.title) + '</a> ' + chip(next.skill_area) + '</div>' : '')
+    + '<div class="card"><table class="stack"><thead><tr><th>Title</th><th>Area</th><th>Status</th></tr></thead><tbody>'
+    + rl.map((r, i) => '<tr><td><a href="' + esc(r.url) + '" target="_blank" rel="noopener"><b>' + esc(r.title) + '</b></a></td><td>' + esc(r.skill_area) + '</td><td><select data-read="' + i + '">'
+      + ['to read', 'reading', 'done'].map((s) => '<option ' + (r.status === s ? 'selected' : '') + '>' + s + '</option>').join('') + '</select></td></tr>').join('')
+    + '</tbody></table><h3 style="margin-top:18px">Add a resource</h3><div class="row"><input id="rdTitle" placeholder="Title" style="flex:2"><input id="rdUrl" placeholder="URL" style="flex:2">'
+    + '<select id="rdArea" style="flex:1">' + AREAS.map((a) => '<option>' + a + '</option>').join('') + '</select><button class="btn" id="rdAdd">Add</button></div></div>'
+    + '<h2>⚙️ Settings</h2><div class="card"><p>Dashboard token, saved only in this browser. It lets the dashboard write to your n8n webhook.</p><div class="row"><input id="tok" type="password" value="' + esc(store.get('fde_token', '')) + '" style="flex:1"><button class="btn" id="tokSave">Save token</button></div></div>';
+}
+
+// ---------- Archive
+function vArchive() {
+  const arc = ((S.fdc || {}).archive || []).slice().reverse();
+  const q = (store.get('arc_q', '') || '').toLowerCase();
+  const hit = (a) => !q || JSON.stringify(a).toLowerCase().includes(q);
+  const rows = arc.filter(hit);
+  return '<h2>🗂️ Archive, last 30 days</h2><input id="arcQ" placeholder="Search topics, use cases, scenarios, news" value="' + esc(q) + '"><p class="muted">' + rows.length + ' of ' + arc.length + ' days</p>'
+    + rows.map((a) => '<details><summary>' + esc(a.date) + ': ' + esc((a.skill_of_day || {}).topic) + '</summary>'
+      + '<p>' + chip((a.skill_of_day || {}).area) + '</p>' + list((a.skill_of_day || {}).explanation)
+      + '<p><b>Use case:</b> ' + esc((a.use_case || {}).title) + '. ' + esc((a.use_case || {}).customer_problem) + '</p>'
+      + '<p><b>Scenario:</b> ' + esc((a.scenario || {}).title) + '. ' + esc((a.scenario || {}).question) + '</p>'
+      + '<p><b>Task:</b> ' + esc((a.hands_on || {}).title) + '</p>'
+      + '<b>News</b><ul class="b">' + (a.news || []).map((n) => '<li><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></li>').join('') + '</ul>'
+      + '<b>Quiz</b><ul class="b">' + (a.quiz || []).map((x) => '<li>' + esc(x.question) + ' <b>' + esc((x.options || [])[x.answer]) + '</b></li>').join('') + '</ul></details>').join('');
+}
+
+function render() {
+  nav();
+  const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
+  try { $('main').innerHTML = v(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; }
+}
+
+async function scoreOpen(kind, key, ev) {
+  const r = await send([ev], 'Scored');
+  if (r && r.feedback && r.feedback[0]) {
+    S.fb[key] = r.feedback[0]; store.set('fb_' + key, r.feedback[0]);
+    if (key === 'roleplay' || key === 'interview') store.set('fbweek_' + key, (((S.fdc || {}).weekly || {})[key] || {}).week);
+    render();
+  } else render();
+}
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button, a[data-open]');
+  if (b && b.tagName === 'A') e.preventDefault();
+  if (!b) return;
+  const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (b.dataset.tab) { S.tab = b.dataset.tab; S.lesson = null; location.hash = S.tab; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.q) return answer(+b.dataset.q, +b.dataset.k);
+  if (b.dataset.open) { S.tab = 'course'; S.lesson = b.dataset.open; S.ltab = 'think'; S.mod = (S.course.lessons.find((x) => x.id === b.dataset.open) || {}).module; location.hash = 'course'; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.read) { const k = 'read_' + b.dataset.lesson, v = store.get(k, {}); v[b.dataset.read] = !v[b.dataset.read]; store.set(k, v); render(); return; }
+  if (b.dataset.jump) { const el = document.getElementById('sec-' + b.dataset.jump); if (el) el.scrollIntoView(); return; }
+  if (b.dataset.more) { S.rq.n += 100; render(); return; }
+  if (b.dataset.rtag) { S.rq.q = b.dataset.rtag; S.rq.n = 100; S.tab = 'refs'; S.lesson = null; location.hash = 'refs'; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.rclear) { S.rq = { q: '', area: '', cat: '', lang: '', fresh: '', n: 100 }; render(); return; }
+  if (b.dataset.ltab) { S.ltab = b.dataset.ltab; render(); const el = document.querySelector('.ltabs'); if (el) el.scrollIntoView({ block: 'start' }); return; }
+  if (b.dataset.mod) { S.mod = b.dataset.mod; render(); return; }
+  if (b.dataset.back) { S.lesson = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.lq) { const l = S.course.lessons.find((x) => x.id === b.dataset.lq), q = l.quiz[+b.dataset.i]; const a = S.lq[l.id] || {}; if (a[q.qid]) return;
+    a[q.qid] = { pick: +b.dataset.k, correct: +b.dataset.k === q.answer }; S.lq[l.id] = a; store.set('lq_' + l.id, a); render(); return; }
+  if (b.dataset.retake) { const id = b.dataset.retake, l = S.course.lessons.find((x) => x.id === id), a = S.lq[id] || {};
+    const wrong = (l.quiz || []).filter((q) => a[q.qid] && !a[q.qid].correct);
+    if (wrong.length) send(wrong.map((q) => ({ type: 'quiz', qid: q.qid, topic: l.title, skill_area: l.area, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation, my_answer: q.options[a[q.qid].pick], correct: false, repeat: false, interval_days: 0 })), 'Wrong answers added to repeats');
+    S.lq[id] = {}; store.set('lq_' + id, {}); render(); return; }
+  if (b.dataset.complete) { b.disabled = true; return completeLesson(b.dataset.complete); }
+  if (b.dataset.next) { const { L, done } = courseState(); const me = L.find((x) => x.id === S.lesson); const nx = L.find((x) => !done.has(x.id) && (!me || x.order > me.order)) || L.find((x) => !done.has(x.id)); S.lesson = nx ? nx.id : null; S.ltab = 'think'; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.copy) { const l = S.course.lessons.find((x) => x.id === b.dataset.copy); try { await navigator.clipboard.writeText(l.exercise.starter_code); toast('Copied'); } catch (err) { toast('Select the code and copy it'); } return; }
+  if (b.dataset.rate) { const r = await send([{ type: 'self_rating', skill_area: b.dataset.rate, level: +b.dataset.lv }], 'Level updated'); if (r) render(); return; }
+  if (b.id === 'quizSend') return sendQuiz();
+  if (b.id === 'scSend') { const a = $('scAns').value.trim(); if (!a) return toast('Write your answer first'); b.disabled = true; b.textContent = 'Scoring…'; const sc = t.scenario || {};
+    await scoreOpen('scenario', 'scenario_' + t.date, { type: 'scenario', title: sc.title, skill_area: sc.area, prompt: sc.setup + '\n' + sc.question, answer: a }); return; }
+  if (b.id === 'rpSend') { const a = $('rpAns').value.trim(); if (!a) return toast('Write your reply first'); b.disabled = true; b.textContent = 'Scoring…'; const rp = w.roleplay;
+    await scoreOpen('roleplay', 'roleplay', { type: 'roleplay', title: rp.title, skill_area: rp.skill_area, prompt: 'Role-play type: ' + rp.type + '\nCustomer: ' + JSON.stringify(rp.customer) + '\nSetup: ' + rp.setup + '\nCustomer said: ' + rp.opening_line + '\nTask: ' + rp.task + '\nHidden concerns (for scoring): ' + (rp.hidden_concerns || []).join('; '), answer: a }); return; }
+  if (b.id === 'ivSend') { const a = $('ivAns').value.trim(); if (!a) return toast('Write your answer first'); b.disabled = true; b.textContent = 'Scoring…'; const iv = w.interview;
+    await scoreOpen('interview', 'interview', { type: 'interview', title: iv.title, skill_area: iv.skill_area, prompt: iv.format + ': ' + iv.prompt + '\nConstraints: ' + (iv.constraints || []).join('; ') + '\nRubric: ' + (iv.rubric || []).join('; '), answer: a }); return; }
+  if (b.id === 'taskDone') { const h = t.hands_on || {}; const r = await send([{ type: 'task_done', skill_area: h.area, title: h.title }], 'Nice. Task logged'); if (r) { store.set('task_' + t.date, true); render(); } return; }
+  if (b.id === 'pfSave') { const pf = w.portfolio; await send([{ type: 'portfolio', week: pf.week, title: pf.title, status: $('pfStatus').value, url: $('pfUrl').value.trim() }], 'Portfolio status saved'); render(); return; }
+  if (b.id === 'rdAdd') { const ti = $('rdTitle').value.trim(); if (!ti) return toast('Add a title'); await send([{ type: 'reading', title: ti, url: $('rdUrl').value.trim(), skill_area: $('rdArea').value, status: 'to read' }], 'Added'); render(); return; }
+  if (b.id === 'tokSave') { store.set('fde_token', $('tok').value.trim()); toast('Token saved on this device'); return; }
+  if (b.id === 'liCopy') { try { await navigator.clipboard.writeText((w.linkedin || {}).draft || ''); toast('Copied'); } catch (err) { toast('Select the text and copy it'); } }
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.dataset.read) { const r = ((S.prog || {}).reading_list || [])[+e.target.dataset.read]; await send([{ type: 'reading', title: r.title, url: r.url, skill_area: r.skill_area, status: e.target.value }], 'Status saved'); render(); }
+  if (e.target.dataset.dg) { S.dg = +e.target.value; render(); }
+  if (e.target.dataset.rf) { S.rq[e.target.dataset.rf] = e.target.value; S.rq.n = 100; render(); }
+  if (e.target.id === 'jpOnly') { store.set('jobs_jp', e.target.checked); render(); }
+  if (e.target.dataset.step) { const k = 'steps_' + e.target.dataset.step, v = store.get(k, {}); v[e.target.dataset.i] = e.target.checked; store.set(k, v); }
+  if (e.target.id === 'exDone') { store.set('ex_' + e.target.dataset.lesson, e.target.checked); render(); }
+});
+document.addEventListener('input', (e) => {
+  const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (e.target.id === 'scAns') store.set('draft_sc_' + t.date, e.target.value);
+  if (e.target.id === 'tf') store.set('tf_' + e.target.dataset.lesson, e.target.value);
+  if (e.target.id === 'refl') store.set('refl_' + e.target.dataset.lesson, e.target.value);
+  if (e.target.id === 'rpAns' && w.roleplay) store.set('draft_rp_' + w.roleplay.week, e.target.value);
+  if (e.target.id === 'ivAns' && w.interview) store.set('draft_iv_' + w.interview.week, e.target.value);
+  if (e.target.id === 'rfQ') { S.rq.q = e.target.value; S.rq.n = 100; const pos = e.target.selectionStart; render(); const el = $('rfQ'); el.focus(); el.setSelectionRange(pos, pos); }
+  if (e.target.id === 'arcQ') { store.set('arc_q', e.target.value); const pos = e.target.selectionStart; render(); const el = $('arcQ'); el.focus(); el.setSelectionRange(pos, pos); }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(([k]) => k === h) && h !== S.tab) { S.tab = h; S.lesson = null; render(); } });
+
+(async () => {
+  const h = location.hash.slice(1);
+  if (TABS.some(([k]) => k === h)) S.tab = h;
+  nav();
+  const [fdc, prog, course, refs] = await Promise.all([getJson('fdc.json'), getJson('progress.json'), getJson('course.json'), getJson('references.json')]);
+  S.refs = refs || { items: [], sources: [] };
+  (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); });
+  S.fdc = fdc || {}; S.prog = prog || {}; S.course = course;
+  ['roleplay', 'interview'].forEach((k) => { const it = (S.fdc.weekly || {})[k]; const f = store.get('fb_' + k, null); if (it && f && store.get('fbweek_' + k, '') === it.week) S.fb[k] = f; });
+  $('upd').textContent = S.fdc.updated ? 'Updated ' + String(S.fdc.updated).slice(0, 16).replace('T', ' ') + ' JST' : 'Waiting for the first daily run';
+  renderKpis();
+  render();
+})();
+}
+</script>
+</body>
+</html>

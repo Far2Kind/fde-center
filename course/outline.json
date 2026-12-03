@@ -1,0 +1,461 @@
+{
+ "title": "From technical PM to Forward Deployed Engineer",
+ "modules": [
+  {
+   "id": "M1",
+   "title": "FDE foundations and discovery",
+   "area": "Customer & business"
+  },
+  {
+   "id": "M2",
+   "title": "Python for delivery work",
+   "area": "Coding"
+  },
+  {
+   "id": "M3",
+   "title": "Data and integration",
+   "area": "Data"
+  },
+  {
+   "id": "M4",
+   "title": "LLM application core",
+   "area": "LLM apps"
+  },
+  {
+   "id": "M5",
+   "title": "Agents, tools and MCP",
+   "area": "LLM apps"
+  },
+  {
+   "id": "M6",
+   "title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment"
+  },
+  {
+   "id": "M7",
+   "title": "Enterprise security and governance",
+   "area": "Security & governance"
+  },
+  {
+   "id": "M8",
+   "title": "Delivery in customer environments",
+   "area": "Delivery"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "M1.1",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "What an FDE does: the deployment loop",
+   "objectives": "Explain the FDE loop (discover, prototype, deploy, measure, hand over); compare FDE vs PM vs solutions engineer; map your own past projects onto the loop",
+   "order": 1
+  },
+  {
+   "id": "M1.2",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "Discovery calls that find the real problem",
+   "objectives": "Run a 30-minute discovery call; ask about workflow, data, systems and constraints; separate the stated request from the real problem",
+   "order": 2
+  },
+  {
+   "id": "M1.3",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "Success metrics and ROI",
+   "objectives": "Define one north-star metric and 2-3 guardrail metrics; build a simple ROI estimate from time saved and error reduction",
+   "order": 3
+  },
+  {
+   "id": "M1.4",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "Scoping a PoC that can reach production",
+   "objectives": "Cut scope into slices; define what is in and out; choose the smallest slice that proves value with real data",
+   "order": 4
+  },
+  {
+   "id": "M1.5",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "The one-page solution brief",
+   "objectives": "Write a brief: problem, users, data, architecture sketch, risks, plan, success metric; get sign-off from a customer sponsor",
+   "order": 5
+  },
+  {
+   "id": "M2.1",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Project setup: uv/venv, layout, Git basics",
+   "objectives": "Create a clean Python project with a virtual env, requirements, .env handling and a first Git commit",
+   "order": 6
+  },
+  {
+   "id": "M2.2",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Working with files, JSON, CSV and pandas",
+   "objectives": "Load, clean and summarize CSV and JSON data; write results back out; use pandas groupby",
+   "order": 7
+  },
+  {
+   "id": "M2.3",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Calling REST APIs from Python",
+   "objectives": "Use httpx/requests with auth headers, pagination, timeouts and retries with backoff",
+   "order": 8
+  },
+  {
+   "id": "M2.4",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Errors, logging and debugging",
+   "objectives": "Structure exceptions, add logging, debug with breakpoints and pdb; read a stack trace fast",
+   "order": 9
+  },
+  {
+   "id": "M2.5",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Testing with pytest",
+   "objectives": "Write unit tests and fixtures; mock an HTTP call; run tests before every change",
+   "order": 10
+  },
+  {
+   "id": "M2.6",
+   "module": "M2",
+   "module_title": "Python for delivery work",
+   "area": "Coding",
+   "title": "Git workflow with a customer team",
+   "objectives": "Branches, pull requests, reviews, resolving conflicts, writing good commit messages",
+   "order": 11
+  },
+  {
+   "id": "M3.1",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "SQL essentials",
+   "objectives": "SELECT, WHERE, JOIN, GROUP BY, window basics on SQLite or Postgres; answer business questions with SQL",
+   "order": 12
+  },
+  {
+   "id": "M3.2",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "Data modeling for small apps",
+   "objectives": "Design tables for an app (entities, keys, relations); choose between relational, document and vector storage",
+   "order": 13
+  },
+  {
+   "id": "M3.3",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "ETL pipelines that can be re-run",
+   "objectives": "Extract, transform, load with idempotency, incremental loads and checkpoints; port an n8n flow idea to Python",
+   "order": 14
+  },
+  {
+   "id": "M3.4",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "Webhooks and event-driven integration",
+   "objectives": "Receive and verify webhooks, handle retries and duplicates; when to use n8n vs code",
+   "order": 15
+  },
+  {
+   "id": "M3.5",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "Data quality checks",
+   "objectives": "Validate schemas, nulls, duplicates and freshness; fail loudly; report data issues to the customer",
+   "order": 16
+  },
+  {
+   "id": "M3.6",
+   "module": "M3",
+   "module_title": "Data and integration",
+   "area": "Data",
+   "title": "TypeScript basics for integrations",
+   "objectives": "Types, async/await, fetch in Node; write a small typed API client",
+   "order": 17
+  },
+  {
+   "id": "M4.1",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "LLM APIs: messages, tokens, cost",
+   "objectives": "Call a chat model API; control temperature and max tokens; estimate cost per request and per month",
+   "order": 18
+  },
+  {
+   "id": "M4.2",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Prompt design and structured outputs",
+   "objectives": "Write system prompts with examples; force JSON with schemas; validate and retry on bad output",
+   "order": 19
+  },
+  {
+   "id": "M4.3",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Embeddings and vector search",
+   "objectives": "Create embeddings, store them in a vector DB, run similarity search; understand cosine similarity and dimensions",
+   "order": 20
+  },
+  {
+   "id": "M4.4",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "RAG end to end",
+   "objectives": "Chunk documents, retrieve, build the prompt, answer with citations; build a working RAG over a small doc set",
+   "order": 21
+  },
+  {
+   "id": "M4.5",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Better retrieval: hybrid search, reranking, filters",
+   "objectives": "Add keyword search, a reranker and metadata filters; measure the change",
+   "order": 22
+  },
+  {
+   "id": "M4.6",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Evals: golden sets and LLM-as-judge",
+   "objectives": "Build a golden question set, score answers automatically, catch regressions before launch",
+   "order": 23
+  },
+  {
+   "id": "M5.1",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Tool use and function calling",
+   "objectives": "Define tools with JSON schemas, let the model call them, return results, handle errors",
+   "order": 24
+  },
+  {
+   "id": "M5.2",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Agent patterns: workflows vs agents",
+   "objectives": "Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer; pick the simplest pattern that works",
+   "order": 25
+  },
+  {
+   "id": "M5.3",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Build an MCP server",
+   "objectives": "Expose a data source or API as an MCP server with tools and resources; connect it to Claude",
+   "order": 26
+  },
+  {
+   "id": "M5.4",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Guardrails and prompt injection",
+   "objectives": "Threat-model an LLM app; defend against prompt injection; validate inputs and outputs; human-in-the-loop for risky actions",
+   "order": 27
+  },
+  {
+   "id": "M5.5",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Cost and latency in production",
+   "objectives": "Prompt caching, batching, streaming, model routing; set a cost budget and track it",
+   "order": 28
+  },
+  {
+   "id": "M6.1",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "FastAPI service design",
+   "objectives": "Wrap your RAG or tool in a FastAPI service with typed endpoints, validation and health checks",
+   "order": 29
+  },
+  {
+   "id": "M6.2",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "Docker for a Python service",
+   "objectives": "Write a Dockerfile, build and run the image, use multi-stage builds and .dockerignore",
+   "order": 30
+  },
+  {
+   "id": "M6.3",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "Config and secrets the 12-factor way",
+   "objectives": "Env vars, secret managers, separate config per environment; never commit keys",
+   "order": 31
+  },
+  {
+   "id": "M6.4",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "Deploy to the cloud",
+   "objectives": "Deploy the container to AWS App Runner or Google Cloud Run; custom domain and HTTPS basics",
+   "order": 32
+  },
+  {
+   "id": "M6.5",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "CI/CD with GitHub Actions",
+   "objectives": "Run tests and build the image on every push; deploy on merge to main",
+   "order": 33
+  },
+  {
+   "id": "M6.6",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "Monitoring, logs and LLM tracing",
+   "objectives": "Structured logs, metrics, alerts; trace LLM calls with inputs, outputs, latency and cost",
+   "order": 34
+  },
+  {
+   "id": "M6.7",
+   "module": "M6",
+   "module_title": "Ship it: cloud and deployment",
+   "area": "Cloud & deployment",
+   "title": "Kubernetes basics for FDEs",
+   "objectives": "Pods, deployments, services, config maps; read a customer Helm chart and know what to ask",
+   "order": 35
+  },
+  {
+   "id": "M7.1",
+   "module": "M7",
+   "module_title": "Enterprise security and governance",
+   "area": "Security & governance",
+   "title": "Authentication and authorization basics",
+   "objectives": "Sessions vs tokens, OAuth2 and OIDC flows, scopes and roles; protect your API",
+   "order": 36
+  },
+  {
+   "id": "M7.2",
+   "module": "M7",
+   "module_title": "Enterprise security and governance",
+   "area": "Security & governance",
+   "title": "SSO and SAML in the enterprise",
+   "objectives": "How SAML and OIDC SSO work with Okta or Entra ID; what IT will ask you",
+   "order": 37
+  },
+  {
+   "id": "M7.3",
+   "module": "M7",
+   "module_title": "Enterprise security and governance",
+   "area": "Security & governance",
+   "title": "PII, APPI and data residency",
+   "objectives": "Find and mask PII, Japan APPI basics, data residency and retention; design for it",
+   "order": 38
+  },
+  {
+   "id": "M7.4",
+   "module": "M7",
+   "module_title": "Enterprise security and governance",
+   "area": "Security & governance",
+   "title": "Passing a security review",
+   "objectives": "Answer a security questionnaire, draw a data-flow diagram, explain model vendor terms and logging",
+   "order": 39
+  },
+  {
+   "id": "M7.5",
+   "module": "M7",
+   "module_title": "Enterprise security and governance",
+   "area": "Security & governance",
+   "title": "Access control in RAG",
+   "objectives": "Enforce document-level permissions in retrieval so users only see what they are allowed to",
+   "order": 40
+  },
+  {
+   "id": "M8.1",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Working inside customer infrastructure",
+   "objectives": "VPNs, proxies, locked-down laptops, limited access; plan around them and ask early",
+   "order": 41
+  },
+  {
+   "id": "M8.2",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Legacy integration patterns",
+   "objectives": "CSV drops, SFTP, database replicas, old SOAP APIs, RPA; pick the least fragile option",
+   "order": 42
+  },
+  {
+   "id": "M8.3",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Incidents and postmortems",
+   "objectives": "Triage, communicate, fix, write a blameless postmortem with action items",
+   "order": 43
+  },
+  {
+   "id": "M8.4",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Documentation and handover",
+   "objectives": "Runbooks, READMEs, architecture notes and a handover plan the customer team can own",
+   "order": 44
+  },
+  {
+   "id": "M8.5",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Demos that land, and failed demos",
+   "objectives": "Structure a demo around the customer problem; recover when a demo breaks live",
+   "order": 45
+  },
+  {
+   "id": "M8.6",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Capstone: deploy an AI assistant for a mock customer",
+   "objectives": "Combine everything: discovery brief, RAG with evals, API in Docker on the cloud, SSO plan, runbook and demo",
+   "order": 46
+  }
+ ]
+}

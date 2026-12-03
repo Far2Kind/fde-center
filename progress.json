@@ -1,0 +1,79 @@
+{
+ "updated": "2026-12-02T17:22:18+09:00",
+ "levels": {
+  "Customer & business": 4,
+  "Coding": 2,
+  "Data": 2,
+  "LLM apps": 3,
+  "Cloud & deployment": 2,
+  "Security & governance": 2,
+  "Delivery": 3
+ },
+ "last_practiced": {},
+ "level_history": [
+  {
+   "date": "2026-11-01",
+   "levels": {
+    "Customer & business": 4,
+    "Coding": 1,
+    "Data": 2,
+    "LLM apps": 2,
+    "Cloud & deployment": 1,
+    "Security & governance": 2,
+    "Delivery": 3
+   }
+  }
+ ],
+ "quiz": {
+  "all": {
+   "total": 0,
+   "correct": 0,
+   "accuracy": null
+  },
+  "last7": {
+   "total": 0,
+   "correct": 0,
+   "accuracy": null
+  },
+  "by_area": {},
+  "learning": 0,
+  "due_tomorrow": 0,
+  "wrong_recent": []
+ },
+ "streak": {
+  "current": 0,
+  "best": 0,
+  "active_days": []
+ },
+ "roleplays": [],
+ "reading_list": [
+  {
+   "title": "Building effective agents (Anthropic)",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "skill_area": "LLM apps",
+   "status": "reading"
+  },
+  {
+   "title": "Docker: Get started",
+   "url": "https://docs.docker.com/get-started/",
+   "skill_area": "Cloud & deployment",
+   "status": "to read"
+  }
+ ],
+ "portfolio": [],
+ "course": {
+  "done": [],
+  "started": []
+ },
+ "week": {
+  "quiz": {
+   "total": 12,
+   "correct": 8,
+   "accuracy": 67
+  },
+  "roleplay_avg": 3,
+  "roleplays": 1,
+  "active_days": 3,
+  "weakest": "Coding"
+ }
+}

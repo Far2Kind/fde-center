@@ -80,6 +80,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;background:#fff}summary{font-weight:700;cursor:pointer;font-size:17px;color:var(--acc)}
 .feedbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:2px solid #f59e0b;background:#fffbeb;color:#1f2937;border-radius:var(--r);padding:12px 16px;margin:0 0 16px;font-size:16px}
 .feedbar.err{border-color:#dc2626;background:#fef2f2}
+.fresh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:14px;color:#4b5563}
+.fresh .stale{font-weight:700;color:#78350f;background:#fde68a;border:1px solid #b45309;border-radius:999px;padding:2px 10px}
 .feedbar button{font:inherit;font-weight:700;border:2px solid currentColor;background:#fff;color:#1f2937;border-radius:10px;padding:6px 14px;cursor:pointer;min-height:40px}
 .toast{position:fixed;right:20px;bottom:20px;background:#101a3f;color:#fff;padding:14px 18px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:420px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .empty{border:2px dashed #c3cbe0;border-radius:var(--r);padding:26px;font-size:17px;background:#fff}
@@ -301,6 +303,29 @@ function feedBar(name) {
   const label = FEEDS[name][1];
   if (f.state === 'stale') return '<div class="feedbar" role="status" data-feedbar="' + name + '">⚠️ <span><b>Showing your last good ' + esc(label) + '</b> from ' + esc(fmtWhen(f.updated || f.at)) + '. The latest update could not be loaded.</span><button data-retry="' + name + '">Retry</button></div>';
   return '';
+}
+// Freshness: how old each feed's data is, shown under the section title. Older than 36 hours = stale label (text, not color alone).
+const STALE_H = 36;
+function ago(iso, now) {
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return null;
+  const m = Math.max(0, Math.round(((now || Date.now()) - t) / 60000));
+  if (m < 60) return m <= 1 ? 'just now' : m + ' min ago';
+  const h = Math.round(m / 60);
+  if (h < 48) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  const d = Math.round(h / 24);
+  return d + ' days ago';
+}
+function freshLine(name) {
+  if (name === 'course') { const c = S.course; return c && c.version ? '<div class="fresh" data-fresh="course">Course version ' + esc(c.version) + '</div>' : ''; }
+  const data = { fdc: S.fdc, prog: S.prog, refs: S.refs }[name] || {};
+  const u = data.updated || (S.feeds[name] || {}).updated;
+  if (!u) return '';
+  const a = ago(u);
+  if (!a) return '';
+  const old = (Date.now() - new Date(u).getTime()) / 3600000 > STALE_H;
+  return '<div class="fresh" data-fresh="' + name + '"' + (old ? ' data-stale="1"' : '') + '><span>' + esc(FEEDS[name][1].replace(/^./, (c) => c.toUpperCase())) + ' updated ' + esc(a) + '</span>'
+    + (old ? '<span class="stale">Stale: not updated for over ' + STALE_H + ' hours</span>' : '') + '</div>';
 }
 function feedError(name) {
   return '<div class="feedbar err" role="alert" data-feederr="' + name + '">❌ <span><b>Could not load the ' + esc(FEEDS[name][1]) + '.</b> Check your connection, then try again.</span><button data-retry="' + name + '">Retry</button></div>';
@@ -859,7 +884,7 @@ function render() {
   const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
   const fd = TAB_FEED[S.tab];
   if (fd && S.feeds[fd] && S.feeds[fd].state === 'error') { $('main').innerHTML = pendingBar() + feedError(fd); return; }
-  try { $('main').innerHTML = pendingBar() + (fd ? feedBar(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
+  try { $('main').innerHTML = pendingBar() + (fd ? feedBar(fd) : '') + (fd && !S.lesson ? freshLine(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
 }
 
 async function scoreOpen(kind, key, ev) {

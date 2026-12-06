@@ -78,6 +78,9 @@ td.n{text-align:right;white-space:nowrap}
 pre{background:#0d1433;color:#e7eaf6;border-radius:14px;padding:16px 18px;overflow-x:auto;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;background:#fff}summary{font-weight:700;cursor:pointer;font-size:17px;color:var(--acc)}
+.feedbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:2px solid #f59e0b;background:#fffbeb;color:#1f2937;border-radius:var(--r);padding:12px 16px;margin:0 0 16px;font-size:16px}
+.feedbar.err{border-color:#dc2626;background:#fef2f2}
+.feedbar button{font:inherit;font-weight:700;border:2px solid currentColor;background:#fff;color:#1f2937;border-radius:10px;padding:6px 14px;cursor:pointer;min-height:40px}
 .toast{position:fixed;right:20px;bottom:20px;background:#101a3f;color:#fff;padding:14px 18px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:420px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .empty{border:2px dashed #c3cbe0;border-radius:var(--r);padding:26px;font-size:17px;background:#fff}
 /* hero + ring */
@@ -254,6 +257,49 @@ async function getJson(path) {
     } catch (e) {}
   }
   return null;
+}
+
+// Feeds: each one keeps its last good copy on this device (localStorage), so a failed fetch shows that copy with a notice.
+const FEEDS = { fdc: ['fdc.json', 'daily content'], prog: ['progress.json', 'progress'], course: ['course.json', 'course'], refs: ['references.json', 'references'] };
+const TAB_FEED = { insights: 'refs', refs: 'refs', course: 'course', today: 'fdc', quiz: 'fdc', jobs: 'fdc', weekly: 'fdc', archive: 'fdc', skills: 'prog', reading: 'prog' };
+S.feeds = {};
+const fmtWhen = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso || '').slice(0, 16).replace('T', ' ') : d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+async function loadFeed(name, url) {
+  url = url || FEEDS[name][0];
+  const data = await getJson(url);
+  if (data && typeof data === 'object') {
+    const at = new Date().toISOString();
+    store.set('feed_' + name, { at, data });
+    S.feeds[name] = { state: 'live', at, updated: data.updated || null };
+    return data;
+  }
+  const c = store.get('feed_' + name, null);
+  if (c && c.data && typeof c.data === 'object') {
+    S.feeds[name] = { state: 'stale', at: c.at, updated: c.data.updated || null };
+    return c.data;
+  }
+  S.feeds[name] = { state: 'error' };
+  return null;
+}
+function applyFeed(name, data) {
+  if (name === 'refs') { S.refs = data || { items: [], sources: [] }; (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); }); }
+  if (name === 'fdc') {
+    S.fdc = data || {};
+    ['roleplay', 'interview'].forEach((k) => { const it = (S.fdc.weekly || {})[k]; const f = store.get('fb_' + k, null); if (it && f && store.get('fbweek_' + k, '') === it.week) S.fb[k] = f; });
+    $('upd').textContent = S.fdc.updated ? 'Updated ' + String(S.fdc.updated).slice(0, 16).replace('T', ' ') + ' JST' : (S.feeds.fdc && S.feeds.fdc.state === 'error' ? 'Daily content not loaded' : 'Waiting for the first daily run');
+  }
+  if (name === 'prog') S.prog = data || {};
+  if (name === 'course') S.course = data;
+}
+function feedBar(name) {
+  const f = S.feeds[name];
+  if (!f || f.state === 'live') return '';
+  const label = FEEDS[name][1];
+  if (f.state === 'stale') return '<div class="feedbar" role="status" data-feedbar="' + name + '">⚠️ <span><b>Showing your last good ' + esc(label) + '</b> from ' + esc(fmtWhen(f.updated || f.at)) + '. The latest update could not be loaded.</span><button data-retry="' + name + '">Retry</button></div>';
+  return '';
+}
+function feedError(name) {
+  return '<div class="feedbar err" role="alert" data-feederr="' + name + '">❌ <span><b>Could not load the ' + esc(FEEDS[name][1]) + '.</b> Check your connection, then try again.</span><button data-retry="' + name + '">Retry</button></div>';
 }
 
 function token() {
@@ -730,7 +776,9 @@ function vArchive() {
 function render() {
   nav();
   const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
-  try { $('main').innerHTML = v(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; }
+  const fd = TAB_FEED[S.tab];
+  if (fd && S.feeds[fd] && S.feeds[fd].state === 'error') { $('main').innerHTML = feedError(fd); return; }
+  try { $('main').innerHTML = (fd ? feedBar(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
 }
 
 async function scoreOpen(kind, key, ev) {
@@ -747,6 +795,7 @@ document.addEventListener('click', async (e) => {
   if (b && b.tagName === 'A') e.preventDefault();
   if (!b) return;
   const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (b.dataset.retry) { const n = b.dataset.retry; if (!FEEDS[n]) return; b.disabled = true; b.textContent = 'Loading…'; const d = await loadFeed(n); if (d || !S.feeds[n] || S.feeds[n].state !== 'error') applyFeed(n, d); renderKpis(); render(); toast(S.feeds[n].state === 'live' ? 'Loaded the latest ' + FEEDS[n][1] : 'Still could not load the ' + FEEDS[n][1]); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.lesson = null; location.hash = S.tab; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.q) return answer(+b.dataset.q, +b.dataset.k);
   if (b.dataset.open) { S.tab = 'course'; S.lesson = b.dataset.open; S.ltab = 'think'; S.mod = (S.course.lessons.find((x) => x.id === b.dataset.open) || {}).module; location.hash = 'course'; render(); window.scrollTo(0, 0); return; }
@@ -805,12 +854,9 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   const h = location.hash.slice(1);
   if (TABS.some(([k]) => k === h)) S.tab = h;
   nav();
-  const [fdc, prog, course, refs] = await Promise.all([getJson('fdc.json'), getJson('progress.json'), getJson('course.json'), getJson('references.json')]);
-  S.refs = refs || { items: [], sources: [] };
-  (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); });
-  S.fdc = fdc || {}; S.prog = prog || {}; S.course = course;
-  ['roleplay', 'interview'].forEach((k) => { const it = (S.fdc.weekly || {})[k]; const f = store.get('fb_' + k, null); if (it && f && store.get('fbweek_' + k, '') === it.week) S.fb[k] = f; });
-  $('upd').textContent = S.fdc.updated ? 'Updated ' + String(S.fdc.updated).slice(0, 16).replace('T', ' ') + ' JST' : 'Waiting for the first daily run';
+  const names = ['fdc', 'prog', 'course', 'refs'];
+  const data = await Promise.all(names.map((n) => loadFeed(n)));
+  names.forEach((n, i) => applyFeed(n, data[i]));
   renderKpis();
   render();
 })();

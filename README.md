@@ -59,3 +59,10 @@ To switch it on (once, after merging `devteam` into `main`):
 
 With the source on GitHub Actions, branch publishing is off, so no other path can skip the check.
 n8n keeps committing JSON to `main` as before; each commit triggers this workflow.
+
+## When a feed fails to load
+
+Each feed (daily content, progress, course, references) keeps its last good copy on your device.
+If a fetch fails or returns broken JSON, the tab shows that copy under a yellow notice with the data date and a **Retry** button.
+With no copy yet, the tab shows a short error with **Retry**; other tabs keep working.
+`tests/ui.test.js` checks this at phone width (390 px) with Playwright.

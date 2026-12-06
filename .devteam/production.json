@@ -1,1 +1,14 @@
-{"version": null, "sha": null, "note": "nothing shipped yet"}
+{
+ "sha": "04a181fd798b284d5cbd5793ba03bd76c3bb791e",
+ "short": "04a181f",
+ "version": "v0.1.0",
+ "request": "to0q8dncs0sj33b4gkaq",
+ "n": 1,
+ "releases": [
+  "to0q8dncs0sj33b4gkaq"
+ ],
+ "shippedAt": "2026-12-06T07:39:08Z",
+ "by": "Auto-ship",
+ "previous": null,
+ "note": "Production marker (ADR-012). The production branch mirrors this file via .github/workflows/production-sync.yml."
+}

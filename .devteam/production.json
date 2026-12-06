@@ -1,17 +1,17 @@
 {
- "sha": "ae9c100fee85456976901aa43c92084f8c992fba",
- "short": "ae9c100",
- "version": "v0.2.0",
- "request": "auto-far2kind-fde-center-it2",
- "n": 2,
+ "sha": "1ae18654df9fc1f1d59dc274dcaa2552348d7563",
+ "short": "1ae1865",
+ "version": "v0.3.0",
+ "request": "auto-far2kind-fde-center-it3",
+ "n": 3,
  "releases": [
-  "auto-far2kind-fde-center-it2"
+  "auto-far2kind-fde-center-it3"
  ],
- "shippedAt": "2026-12-06T08:06:43Z",
+ "shippedAt": "2026-12-06T08:09:46Z",
  "by": "Auto-ship",
  "previous": {
-  "sha": "04a181fd798b284d5cbd5793ba03bd76c3bb791e",
-  "version": "v0.1.0"
+  "sha": "ae9c100fee85456976901aa43c92084f8c992fba",
+  "version": "v0.2.0"
  },
  "note": "Production marker (ADR-012). The production branch mirrors this file via .github/workflows/production-sync.yml."
 }

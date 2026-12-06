@@ -1,0 +1,33 @@
+{
+ "state": "done",
+ "pid": 1622,
+ "startedAt": "2026-12-06T08:04:56Z",
+ "t0": 1796544296.755637,
+ "cmd": "--diff 8c80ea8",
+ "log": ".devteam/tests/.gate-run.log",
+ "doneAt": "2026-12-06T08:05:14Z",
+ "gate": {
+  "result": "pass",
+  "passed": 69,
+  "failed": 0,
+  "summary": [],
+  "durationS": 18.1,
+  "cmd": "npm test --silent",
+  "attempts": 1,
+  "flaky": false,
+  "at": "2026-12-06T08:04:56Z",
+  "timeoutS": 600,
+  "timeoutFrom": "baseline 2.8s",
+  "secrets": {
+   "findings": 0,
+   "files": []
+  },
+  "replay": {
+   "ran": false,
+   "why": "no crew tool changed",
+   "crashed": [],
+   "replayed": 0
+  }
+ },
+ "elapsedS": 18.2
+}

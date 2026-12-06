@@ -1,0 +1,74 @@
+== attempt 1 ==
+PASS real feeds match their schemas
+PASS missing field is named with its file
+PASS invalid JSON is named with its file
+PASS wrong type is named with its field path
+PASS CLI exits non-zero on failure
+{"suite":"validate","pass":5,"fail":0}
+PASS live feeds show no notice
+PASS each feed keeps a last good copy
+PASS stale notice shows for a failed feed
+PASS notice names the feed and the date
+PASS today content still shows from the copy
+PASS no horizontal scroll at 390 px
+PASS error state with Retry when no copy exists
+PASS error text is friendly (no stack or JSON message)
+PASS other tabs still work while one feed fails
+PASS Retry loads the feed again
+PASS no page errors
+{"suite":"ui","pass":11,"fail":0}
+PASS today: named empty state
+PASS today: no red feed error
+PASS today: empty state is a status, not an alert
+PASS today: no NaN shown
+PASS course: named empty state
+PASS course: no red feed error
+PASS course: empty state is a status, not an alert
+PASS course: no NaN shown
+PASS insights: named empty state
+PASS insights: no red feed error
+PASS insights: empty state is a status, not an alert
+PASS insights: no NaN shown
+PASS refs: named empty state
+PASS refs: no red feed error
+PASS refs: empty state is a status, not an alert
+PASS refs: no NaN shown
+PASS quiz: named empty state
+PASS quiz: no red feed error
+PASS quiz: empty state is a status, not an alert
+PASS quiz: no NaN shown
+PASS skills: named empty state
+PASS skills: no red feed error
+PASS skills: empty state is a status, not an alert
+PASS skills: no NaN shown
+PASS jobs: named empty state
+PASS jobs: no red feed error
+PASS jobs: empty state is a status, not an alert
+PASS jobs: no NaN shown
+PASS archive: named empty state
+PASS archive: no red feed error
+PASS archive: empty state is a status, not an alert
+PASS archive: no NaN shown
+PASS empty state uses the neutral background, not the error red
+PASS no horizontal scroll at 390 px
+PASS no page errors
+{"suite":"empty","pass":35,"fail":0}
+PASS 20 failed writes kept on the device
+PASS notice says updates were not saved
+PASS notice is a status with Retry, not a blocking dialog
+PASS the page still works (tabs switch)
+PASS a server error keeps the writes
+PASS Retry resends all 20
+PASS in the original order
+PASS outbox is empty after a good retry
+PASS notice is gone after a good retry
+PASS rejected token shows a re-enter message
+PASS write kept while the token is rejected
+PASS saving the token sends the kept write
+PASS auth notice clears after the token works
+PASS write kept when offline
+PASS kept write sent on the next load
+PASS scoring requests are not queued (draft kept)
+PASS no horizontal scroll at 390 px
+PASS no page errors
+{"suite":"outbox","pass":18,"fail":0}

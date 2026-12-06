@@ -4,7 +4,7 @@
   "description": "Data feed checks for the FDE Center dashboard",
   "scripts": {
     "validate": "node scripts/validate.js",
-    "test": "node tests/validate.test.js && node tests/ui.test.js && node tests/empty.test.js"
+    "test": "node tests/validate.test.js && node tests/ui.test.js && node tests/empty.test.js && node tests/outbox.test.js"
   },
   "devDependencies": {
     "ajv": "8.17.1"

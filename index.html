@@ -314,17 +314,82 @@ function token() {
   return store.get('fde_token', '');
 }
 
-async function send(events, label) {
-  const t = token();
-  if (!t) { toast('Add your dashboard token in the Reading tab settings first'); return null; }
+// Writes to the n8n webhook. A failed write is kept in an on-device outbox and resent on Retry or the next load,
+// so a quiz answer or a finished lesson is never silently lost. Scoring requests are not queued: their answer stays
+// as a draft and the reply (the score) only makes sense right away.
+const OUTBOX = 'outbox';
+const NO_QUEUE = { scenario: 1, roleplay: 1, interview: 1 };
+const outbox = () => { const o = store.get(OUTBOX, []); return Array.isArray(o) ? o : []; };
+async function post(t, events) {
   try {
     const r = await fetch(CFG.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, events }) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401 || j.ok === false) { toast('Token rejected. Check it in Reading → Settings'); return null; }
-    if (j.progress) { S.prog = j.progress; renderKpis(); }
+    if (r.status === 401 || r.status === 403 || j.ok === false) return { status: 'auth' };
+    if (!r.ok) return { status: 'fail' };
+    return { status: 'ok', j };
+  } catch (e) { return { status: 'fail' }; }
+}
+function queueWrite(events, label) {
+  const o = outbox();
+  o.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), label: label || 'Update', events });
+  store.set(OUTBOX, o);
+}
+function markSynced(events) {
+  const ids = events.filter((e) => e.type === 'lesson').map((e) => e.lesson_id);
+  if (!ids.length) return;
+  const cd = store.get('course_done', {});
+  ids.forEach((id) => { if (cd[id]) cd[id].synced = true; });
+  store.set('course_done', cd);
+}
+function pendingBar() {
+  const n = outbox().length;
+  if (!n && !S.authIssue) return '';
+  if (S.authIssue) return '<div class="feedbar err" role="alert" data-pending="auth">🔑 <span><b>Your dashboard token is missing or was rejected.</b> ' + (n ? n + (n === 1 ? ' update is' : ' updates are') + ' kept on this device and sent once the token works.' : '') + ' Enter it again in Reading → Settings.</span><button data-tab="reading">Open settings</button></div>';
+  return '<div class="feedbar" role="status" data-pending="' + n + '">⏳ <span><b>' + n + (n === 1 ? ' update was' : ' updates were') + ' not saved yet.</b> ' + (n === 1 ? 'It is' : 'They are') + ' kept on this device and sent again automatically.</span><button data-resend="1">Retry now</button></div>';
+}
+async function flushOutbox() {
+  const o = outbox();
+  const t = store.get('fde_token', '');
+  if (!o.length) { if (t) S.authIssue = false; return { sent: 0, left: 0 }; }
+  if (!t) { S.authIssue = true; return { sent: 0, left: o.length }; }
+  const left = [];
+  let sent = 0, stop = null;
+  for (const w of o) {
+    if (stop) { left.push(w); continue; }
+    const r = await post(t, w.events);
+    if (r.status === 'ok') { sent++; markSynced(w.events); if (r.j.progress) S.prog = r.j.progress; } else { left.push(w); stop = r.status; }
+  }
+  // keep writes queued while this flush ran
+  const now = outbox(), seen = new Set(o.map((w) => w.id));
+  store.set(OUTBOX, left.concat(now.filter((w) => !seen.has(w.id))));
+  S.authIssue = stop === 'auth';
+  return { sent, left: outbox().length };
+}
+
+async function send(events, label) {
+  const t = token();
+  const queueable = !events.some((e) => NO_QUEUE[e.type]);
+  if (!t) {
+    S.authIssue = true;
+    if (queueable) { queueWrite(events, label); render(); toast('Not saved yet: add your dashboard token in Reading → Settings'); return { queued: true }; }
+    toast('Add your dashboard token in the Reading tab settings first'); render(); return null;
+  }
+  // older queued writes go first, so the order of answers is kept
+  if (outbox().length) await flushOutbox();
+  const r = await post(t, events);
+  if (r.status === 'ok') {
+    S.authIssue = false;
+    if (r.j.progress) S.prog = r.j.progress;
+    renderKpis();
     toast(label || 'Saved');
-    return j;
-  } catch (e) { toast('Could not reach n8n. Your answer is kept on this device.'); return null; }
+    return r.j;
+  }
+  if (r.status === 'auth') S.authIssue = true;
+  if (!queueable) { toast(r.status === 'auth' ? 'Token rejected. Check it in Reading → Settings' : 'Could not reach n8n. Your answer is kept as a draft; submit again later.'); render(); return null; }
+  queueWrite(events, label);
+  render();
+  toast(r.status === 'auth' ? 'Token rejected. Your update is kept on this device' : 'Not saved yet. Kept on this device and sent again automatically');
+  return { queued: true };
 }
 
 const AREA_COLOR = { 'Customer & business': '#ea580c', 'Coding': '#2563eb', 'Data': '#0891b2', 'LLM apps': '#7c3aed', 'Cloud & deployment': '#16a34a', 'Security & governance': '#dc2626', 'Delivery': '#b45309' };
@@ -499,7 +564,7 @@ async function completeLesson(id) {
     my_answer: q.options[ans[q.qid].pick], correct: ans[q.qid].correct, repeat: false, interval_days: 0 }));
   ev.push({ type: 'lesson', lesson_id: id, title: l.title, module: l.module, skill_area: l.area, status: 'done', quiz_score: score, exercise_done: true, reflection: store.get('refl_' + id, '') });
   const r = await send(ev, 'Lesson ' + id + ' complete');
-  const cd = store.get('course_done', {}); cd[id] = { score, date: new Date().toISOString().slice(0, 10), synced: !!r }; store.set('course_done', cd);
+  const cd = store.get('course_done', {}); cd[id] = { score, date: new Date().toISOString().slice(0, 10), synced: !!(r && !r.queued) }; store.set('course_done', cd);
   render();
 }
 
@@ -784,8 +849,8 @@ function render() {
   nav();
   const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
   const fd = TAB_FEED[S.tab];
-  if (fd && S.feeds[fd] && S.feeds[fd].state === 'error') { $('main').innerHTML = feedError(fd); return; }
-  try { $('main').innerHTML = (fd ? feedBar(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
+  if (fd && S.feeds[fd] && S.feeds[fd].state === 'error') { $('main').innerHTML = pendingBar() + feedError(fd); return; }
+  try { $('main').innerHTML = pendingBar() + (fd ? feedBar(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
 }
 
 async function scoreOpen(kind, key, ev) {
@@ -802,6 +867,7 @@ document.addEventListener('click', async (e) => {
   if (b && b.tagName === 'A') e.preventDefault();
   if (!b) return;
   const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (b.dataset.resend) { b.disabled = true; b.textContent = 'Sending…'; const r = await flushOutbox(); renderKpis(); render(); toast(r.left ? (S.authIssue ? 'Token rejected. Check it in Reading → Settings' : 'Still could not reach n8n. Kept on this device') : 'All updates saved'); return; }
   if (b.dataset.retry) { const n = b.dataset.retry; if (!FEEDS[n]) return; b.disabled = true; b.textContent = 'Loading…'; const d = await loadFeed(n); if (d || !S.feeds[n] || S.feeds[n].state !== 'error') applyFeed(n, d); renderKpis(); render(); toast(S.feeds[n].state === 'live' ? 'Loaded the latest ' + FEEDS[n][1] : 'Still could not load the ' + FEEDS[n][1]); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.lesson = null; location.hash = S.tab; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.q) return answer(+b.dataset.q, +b.dataset.k);
@@ -834,7 +900,7 @@ document.addEventListener('click', async (e) => {
   if (b.id === 'taskDone') { const h = t.hands_on || {}; const r = await send([{ type: 'task_done', skill_area: h.area, title: h.title }], 'Nice. Task logged'); if (r) { store.set('task_' + t.date, true); render(); } return; }
   if (b.id === 'pfSave') { const pf = w.portfolio; await send([{ type: 'portfolio', week: pf.week, title: pf.title, status: $('pfStatus').value, url: $('pfUrl').value.trim() }], 'Portfolio status saved'); render(); return; }
   if (b.id === 'rdAdd') { const ti = $('rdTitle').value.trim(); if (!ti) return toast('Add a title'); await send([{ type: 'reading', title: ti, url: $('rdUrl').value.trim(), skill_area: $('rdArea').value, status: 'to read' }], 'Added'); render(); return; }
-  if (b.id === 'tokSave') { store.set('fde_token', $('tok').value.trim()); toast('Token saved on this device'); return; }
+  if (b.id === 'tokSave') { store.set('fde_token', $('tok').value.trim()); S.authIssue = false; const r = await flushOutbox(); renderKpis(); render(); toast(r.sent ? 'Token saved. ' + r.sent + ' kept ' + (r.sent === 1 ? 'update' : 'updates') + ' sent' : 'Token saved on this device'); return; }
   if (b.id === 'liCopy') { try { await navigator.clipboard.writeText((w.linkedin || {}).draft || ''); toast('Copied'); } catch (err) { toast('Select the text and copy it'); } }
 });
 document.addEventListener('change', async (e) => {
@@ -866,6 +932,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   names.forEach((n, i) => applyFeed(n, data[i]));
   renderKpis();
   render();
+  if (outbox().length && store.get('fde_token', '')) { const r = await flushOutbox(); renderKpis(); render(); if (r.sent) toast(r.sent + (r.sent === 1 ? ' kept update' : ' kept updates') + ' saved'); }
 })();
 }
 </script>

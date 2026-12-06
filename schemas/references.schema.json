@@ -1,0 +1,252 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://far2kind.github.io/fde-center/schemas/references.schema.json",
+ "title": "References: articles, sources, digests",
+ "description": "Schema version 1.0 (2026-12-06), derived from the committed references.json. Required fields are checked to 3 levels; deeper fields are type-checked only. Bump the version when n8n changes the shape.",
+ "type": "object",
+ "properties": {
+  "updated": {
+   "type": "string"
+  },
+  "count": {
+   "type": "number"
+  },
+  "added_today": {
+   "type": "number"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "lang": {
+      "type": "string"
+     },
+     "ok": {
+      "type": "boolean"
+     },
+     "recent": {
+      "type": "number"
+     },
+     "items": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "url",
+     "category",
+     "lang",
+     "ok",
+     "recent",
+     "items"
+    ]
+   }
+  },
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "original_title": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "lang": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "skill_area": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "lessons": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "relevance": {
+      "type": "number"
+     },
+     "added": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "original_title",
+     "url",
+     "source",
+     "category",
+     "lang",
+     "date",
+     "summary",
+     "skill_area",
+     "tags",
+     "lessons",
+     "relevance",
+     "added"
+    ]
+   }
+  },
+  "digests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "generated": {
+      "type": "string"
+     },
+     "items": {
+      "type": "number"
+     },
+     "headline": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "insights": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "skill_area": {
+         "type": "string"
+        },
+        "what": {
+         "type": "string"
+        },
+        "why": {
+         "type": "string"
+        },
+        "action": {
+         "type": "string"
+        },
+        "lessons": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "refs": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           },
+           "url": {
+            "type": "string"
+           },
+           "source": {
+            "type": "string"
+           },
+           "date": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "trends": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "try_today": {
+      "type": "string"
+     },
+     "japan": {
+      "type": "string"
+     },
+     "japan_refs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "required": [
+     "date",
+     "generated",
+     "items",
+     "headline",
+     "summary",
+     "insights",
+     "trends",
+     "try_today",
+     "japan",
+     "japan_refs"
+    ]
+   }
+  }
+ },
+ "required": [
+  "updated",
+  "count",
+  "added_today",
+  "sources",
+  "items",
+  "digests"
+ ]
+}

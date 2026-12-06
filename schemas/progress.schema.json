@@ -1,0 +1,274 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://far2kind.github.io/fde-center/schemas/progress.schema.json",
+ "title": "Learner progress",
+ "description": "Schema version 1.0 (2026-12-06), derived from the committed progress.json. Required fields are checked to 3 levels; deeper fields are type-checked only. Bump the version when n8n changes the shape.",
+ "type": "object",
+ "properties": {
+  "updated": {
+   "type": "string"
+  },
+  "levels": {
+   "type": "object",
+   "properties": {
+    "Customer & business": {
+     "type": "number"
+    },
+    "Coding": {
+     "type": "number"
+    },
+    "Data": {
+     "type": "number"
+    },
+    "LLM apps": {
+     "type": "number"
+    },
+    "Cloud & deployment": {
+     "type": "number"
+    },
+    "Security & governance": {
+     "type": "number"
+    },
+    "Delivery": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "Customer & business",
+    "Coding",
+    "Data",
+    "LLM apps",
+    "Cloud & deployment",
+    "Security & governance",
+    "Delivery"
+   ]
+  },
+  "last_practiced": {
+   "type": "object",
+   "properties": {}
+  },
+  "level_history": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "levels": {
+      "type": "object",
+      "properties": {
+       "Customer & business": {
+        "type": "number"
+       },
+       "Coding": {
+        "type": "number"
+       },
+       "Data": {
+        "type": "number"
+       },
+       "LLM apps": {
+        "type": "number"
+       },
+       "Cloud & deployment": {
+        "type": "number"
+       },
+       "Security & governance": {
+        "type": "number"
+       },
+       "Delivery": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "required": [
+     "date",
+     "levels"
+    ]
+   }
+  },
+  "quiz": {
+   "type": "object",
+   "properties": {
+    "all": {
+     "type": "object",
+     "properties": {
+      "total": {
+       "type": "number"
+      },
+      "correct": {
+       "type": "number"
+      },
+      "accuracy": {}
+     },
+     "required": [
+      "total",
+      "correct",
+      "accuracy"
+     ]
+    },
+    "last7": {
+     "type": "object",
+     "properties": {
+      "total": {
+       "type": "number"
+      },
+      "correct": {
+       "type": "number"
+      },
+      "accuracy": {}
+     },
+     "required": [
+      "total",
+      "correct",
+      "accuracy"
+     ]
+    },
+    "by_area": {
+     "type": "object",
+     "properties": {}
+    },
+    "learning": {
+     "type": "number"
+    },
+    "due_tomorrow": {
+     "type": "number"
+    },
+    "wrong_recent": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "all",
+    "last7",
+    "by_area",
+    "learning",
+    "due_tomorrow",
+    "wrong_recent"
+   ]
+  },
+  "streak": {
+   "type": "object",
+   "properties": {
+    "current": {
+     "type": "number"
+    },
+    "best": {
+     "type": "number"
+    },
+    "active_days": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "current",
+    "best",
+    "active_days"
+   ]
+  },
+  "roleplays": {
+   "type": "array"
+  },
+  "reading_list": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "skill_area": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "url",
+     "skill_area",
+     "status"
+    ]
+   }
+  },
+  "portfolio": {
+   "type": "array"
+  },
+  "course": {
+   "type": "object",
+   "properties": {
+    "done": {
+     "type": "array"
+    },
+    "started": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "done",
+    "started"
+   ]
+  },
+  "week": {
+   "type": "object",
+   "properties": {
+    "quiz": {
+     "type": "object",
+     "properties": {
+      "total": {
+       "type": "number"
+      },
+      "correct": {
+       "type": "number"
+      },
+      "accuracy": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "total",
+      "correct",
+      "accuracy"
+     ]
+    },
+    "roleplay_avg": {
+     "type": "number"
+    },
+    "roleplays": {
+     "type": "number"
+    },
+    "active_days": {
+     "type": "number"
+    },
+    "weakest": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "quiz",
+    "roleplay_avg",
+    "roleplays",
+    "active_days",
+    "weakest"
+   ]
+  }
+ },
+ "required": [
+  "updated",
+  "levels",
+  "last_practiced",
+  "level_history",
+  "quiz",
+  "streak",
+  "roleplays",
+  "reading_list",
+  "portfolio",
+  "course",
+  "week"
+ ]
+}

@@ -1,0 +1,894 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://far2kind.github.io/fde-center/schemas/fdc.schema.json",
+ "title": "Daily content: today, weekly, archive, jobs",
+ "description": "Schema version 1.0 (2026-12-06), derived from the committed fdc.json. Required fields are checked to 3 levels; deeper fields are type-checked only. Bump the version when n8n changes the shape.",
+ "type": "object",
+ "properties": {
+  "updated": {
+   "type": "string"
+  },
+  "today": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string"
+    },
+    "weekday": {
+     "type": "string"
+    },
+    "news": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "original_title": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "string"
+       },
+       "skill_area": {
+        "type": "string"
+       },
+       "source": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "skill_of_day": {
+     "type": "object",
+     "properties": {
+      "area": {
+       "type": "string"
+      },
+      "topic": {
+       "type": "string"
+      },
+      "explanation": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why_fde_cares": {
+       "type": "string"
+      },
+      "my_link": {
+       "type": "string"
+      },
+      "try_this": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "area",
+      "topic",
+      "explanation",
+      "why_fde_cares",
+      "my_link",
+      "try_this"
+     ]
+    },
+    "use_case": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "industry": {
+       "type": "string"
+      },
+      "customer_problem": {
+       "type": "string"
+      },
+      "solution": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "stack": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "pitfalls": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "my_link": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "industry",
+      "customer_problem",
+      "solution",
+      "stack",
+      "pitfalls",
+      "my_link"
+     ]
+    },
+    "scenario": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "area": {
+       "type": "string"
+      },
+      "setup": {
+       "type": "string"
+      },
+      "question": {
+       "type": "string"
+      },
+      "hints": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "title",
+      "area",
+      "setup",
+      "question",
+      "hints"
+     ]
+    },
+    "quiz": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "qid": {
+        "type": "string"
+       },
+       "question": {
+        "type": "string"
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "answer": {
+        "type": "number"
+       },
+       "explanation": {
+        "type": "string"
+       },
+       "skill_area": {
+        "type": "string"
+       },
+       "topic": {
+        "type": "string"
+       },
+       "repeat": {
+        "type": "boolean"
+       },
+       "interval_days": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "hands_on": {
+     "type": "object",
+     "properties": {
+      "area": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "goal": {
+       "type": "string"
+      },
+      "steps": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "done_when": {
+       "type": "string"
+      },
+      "stretch": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "area",
+      "title",
+      "goal",
+      "steps",
+      "done_when",
+      "stretch"
+     ]
+    },
+    "weakest_skill": {
+     "type": "string"
+    },
+    "due_count": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "date",
+    "weekday",
+    "news",
+    "skill_of_day",
+    "use_case",
+    "scenario",
+    "quiz",
+    "hands_on",
+    "weakest_skill",
+    "due_count"
+   ]
+  },
+  "weekly": {
+   "type": "object",
+   "properties": {
+    "portfolio": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "problem": {
+       "type": "string"
+      },
+      "why_it_matters": {
+       "type": "string"
+      },
+      "skill_areas": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "stack": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "scope": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "evenings": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "evening": {
+          "type": "number"
+         },
+         "goal": {
+          "type": "string"
+         },
+         "tasks": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      "done_when": {
+       "type": "string"
+      },
+      "folder": {
+       "type": "string"
+      },
+      "week": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "problem",
+      "why_it_matters",
+      "skill_areas",
+      "stack",
+      "scope",
+      "evenings",
+      "done_when",
+      "folder",
+      "week",
+      "date"
+     ]
+    },
+    "roleplay": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string"
+      },
+      "skill_area": {
+       "type": "string"
+      },
+      "customer": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "role": {
+         "type": "string"
+        },
+        "company": {
+         "type": "string"
+        },
+        "industry": {
+         "type": "string"
+        },
+        "personality": {
+         "type": "string"
+        }
+       }
+      },
+      "setup": {
+       "type": "string"
+      },
+      "opening_line": {
+       "type": "string"
+      },
+      "task": {
+       "type": "string"
+      },
+      "hidden_concerns": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "week": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "type",
+      "skill_area",
+      "customer",
+      "setup",
+      "opening_line",
+      "task",
+      "hidden_concerns",
+      "week",
+      "date"
+     ]
+    }
+   },
+   "required": [
+    "portfolio",
+    "roleplay"
+   ]
+  },
+  "jobs": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string"
+    },
+    "total_postings": {
+     "type": "number"
+    },
+    "japan_postings": {
+     "type": "number"
+    },
+    "by_company": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "company": {
+        "type": "string"
+       },
+       "n": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "top_skills": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "skill": {
+        "type": "string"
+       },
+       "area": {
+        "type": "string"
+       },
+       "count": {
+        "type": "number"
+       },
+       "share": {
+        "type": "number"
+       },
+       "japan_count": {
+        "type": "number"
+       },
+       "change": {}
+      }
+     }
+    },
+    "area_demand": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "area": {
+        "type": "string"
+       },
+       "demand": {
+        "type": "number"
+       },
+       "top_skills": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "demand_level": {
+        "type": "number"
+       },
+       "my_level": {
+        "type": "number"
+       },
+       "gap": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "postings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "company": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "location": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       },
+       "japan": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "company": {
+        "type": "string"
+       },
+       "ok": {
+        "type": "boolean"
+       },
+       "matched": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   },
+   "required": [
+    "date",
+    "total_postings",
+    "japan_postings",
+    "by_company",
+    "top_skills",
+    "area_demand",
+    "postings",
+    "sources"
+   ]
+  },
+  "skill_trend_history": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "total": {
+      "type": "number"
+     },
+     "japan": {
+      "type": "number"
+     },
+     "counts": {
+      "type": "object",
+      "properties": {
+       "Python": {
+        "type": "number"
+       },
+       "TypeScript/JavaScript": {
+        "type": "number"
+       },
+       "SQL": {
+        "type": "number"
+       },
+       "Git": {
+        "type": "number"
+       },
+       "Testing": {
+        "type": "number"
+       },
+       "Java/Go/C++": {
+        "type": "number"
+       },
+       "Data pipelines/ETL": {
+        "type": "number"
+       },
+       "APIs and integrations": {
+        "type": "number"
+       },
+       "Data modeling": {
+        "type": "number"
+       },
+       "Prompt engineering": {
+        "type": "number"
+       },
+       "RAG/retrieval": {
+        "type": "number"
+       },
+       "Embeddings/vector DB": {
+        "type": "number"
+       },
+       "Agents/tool use": {
+        "type": "number"
+       },
+       "MCP": {
+        "type": "number"
+       },
+       "Evals": {
+        "type": "number"
+       },
+       "Fine-tuning": {
+        "type": "number"
+       },
+       "LLM APIs": {
+        "type": "number"
+       },
+       "AWS": {
+        "type": "number"
+       },
+       "GCP": {
+        "type": "number"
+       },
+       "Azure": {
+        "type": "number"
+       },
+       "Docker/containers": {
+        "type": "number"
+       },
+       "Kubernetes": {
+        "type": "number"
+       },
+       "CI/CD": {
+        "type": "number"
+       },
+       "Terraform/IaC": {
+        "type": "number"
+       },
+       "Monitoring/observability": {
+        "type": "number"
+       },
+       "Auth (OAuth/SSO/SAML)": {
+        "type": "number"
+       },
+       "Security/compliance": {
+        "type": "number"
+       },
+       "Privacy/PII": {
+        "type": "number"
+       },
+       "Customer-facing work": {
+        "type": "number"
+       },
+       "Discovery/scoping": {
+        "type": "number"
+       },
+       "Executive communication": {
+        "type": "number"
+       },
+       "Demos/prototypes": {
+        "type": "number"
+       },
+       "Japanese language": {
+        "type": "number"
+       },
+       "Travel/on-site": {
+        "type": "number"
+       },
+       "Production deployment": {
+        "type": "number"
+       },
+       "Debugging/troubleshooting": {
+        "type": "number"
+       },
+       "Legacy/enterprise integration": {
+        "type": "number"
+       },
+       "Documentation": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "required": [
+     "date",
+     "total",
+     "japan",
+     "counts"
+    ]
+   }
+  },
+  "archive": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "news": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "original_title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "summary": {
+         "type": "string"
+        },
+        "skill_area": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "skill_of_day": {
+      "type": "object",
+      "properties": {
+       "area": {
+        "type": "string"
+       },
+       "topic": {
+        "type": "string"
+       },
+       "explanation": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "why_fde_cares": {
+        "type": "string"
+       },
+       "my_link": {
+        "type": "string"
+       },
+       "try_this": {
+        "type": "string"
+       }
+      }
+     },
+     "use_case": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "industry": {
+        "type": "string"
+       },
+       "customer_problem": {
+        "type": "string"
+       },
+       "solution": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "stack": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "pitfalls": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "my_link": {
+        "type": "string"
+       }
+      }
+     },
+     "scenario": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "area": {
+        "type": "string"
+       },
+       "setup": {
+        "type": "string"
+       },
+       "question": {
+        "type": "string"
+       },
+       "hints": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "hands_on": {
+      "type": "object",
+      "properties": {
+       "area": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "goal": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "done_when": {
+        "type": "string"
+       },
+       "stretch": {
+        "type": "string"
+       }
+      }
+     },
+     "quiz": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "qid": {
+         "type": "string"
+        },
+        "question": {
+         "type": "string"
+        },
+        "options": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "answer": {
+         "type": "number"
+        },
+        "explanation": {
+         "type": "string"
+        },
+        "skill_area": {
+         "type": "string"
+        },
+        "topic": {
+         "type": "string"
+        },
+        "repeat": {
+         "type": "boolean"
+        },
+        "interval_days": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "required": [
+     "date",
+     "news",
+     "skill_of_day",
+     "use_case",
+     "scenario",
+     "hands_on",
+     "quiz"
+    ]
+   }
+  },
+  "feeds": {
+   "type": "object",
+   "properties": {
+    "ok": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "failed": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "ok",
+    "failed"
+   ]
+  }
+ },
+ "required": [
+  "updated",
+  "today",
+  "weekly",
+  "jobs",
+  "skill_trend_history",
+  "archive",
+  "feeds"
+ ]
+}

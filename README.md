@@ -33,3 +33,17 @@ dashboard    ->  POST answers to the n8n webhook  ->  Google Sheet "FDE Progress
 ```
 
 No API keys or tokens are stored in this repo. The dashboard asks for its webhook token once and keeps it in the browser.
+
+## Data checks
+
+Every feed has a JSON Schema in `schemas/` (version 1.0, derived from the committed data):
+`course.json`, `references.json`, `fdc.json`, `progress.json` and `course/outline.json`.
+
+```
+npm install --no-package-lock
+node scripts/validate.js      # OK, or one FAIL line per error: file and field path
+npm test                      # validator tests
+```
+
+`.github/workflows/validate.yml` runs the check on every push and pull request, so a bad n8n commit shows red in the Actions tab with the file and field named.
+When n8n changes a feed's shape on purpose, update its schema in the same commit.

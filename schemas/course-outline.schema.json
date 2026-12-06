@@ -1,0 +1,77 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://far2kind.github.io/fde-center/schemas/course-outline.schema.json",
+ "title": "Course outline",
+ "description": "Schema version 1.0 (2026-12-06), derived from the committed course/outline.json. Required fields are checked to 3 levels; deeper fields are type-checked only. Bump the version when n8n changes the shape.",
+ "type": "object",
+ "properties": {
+  "title": {
+   "type": "string"
+  },
+  "modules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "area": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "area"
+    ]
+   }
+  },
+  "lessons": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "module": {
+      "type": "string"
+     },
+     "module_title": {
+      "type": "string"
+     },
+     "area": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "objectives": {
+      "type": "string"
+     },
+     "order": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "module",
+     "module_title",
+     "area",
+     "title",
+     "objectives",
+     "order"
+    ]
+   }
+  }
+ },
+ "required": [
+  "title",
+  "modules",
+  "lessons"
+ ]
+}

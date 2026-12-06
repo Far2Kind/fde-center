@@ -1,0 +1,12 @@
+{
+  "name": "fde-center",
+  "private": true,
+  "description": "Data feed checks for the FDE Center dashboard",
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "test": "node tests/validate.test.js"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1"
+  }
+}

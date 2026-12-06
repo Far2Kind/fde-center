@@ -106,6 +106,24 @@ const check = (name, ok, info) => { if (ok) { pass++; console.log('PASS ' + name
   if (hasSc) { await page.fill('#scAns', 'my answer'); await page.click('#scSend'); await page.waitForTimeout(300); }
   check('scoring requests are not queued (draft kept)', !hasSc || ((await outboxLen()) === 0 && (await page.inputValue('#scAns').catch(() => 'my answer')) === 'my answer'));
 
+  // 8. a lesson finished offline shows 'not saved yet' in the course path until the outbox sends it
+  mode = 'down';
+  await open('course');
+  const lid = await page.evaluate(() => { const a = document.querySelector('.path a[data-open]'); return a ? a.dataset.open : ''; });
+  await page.evaluate((id) => {
+    const cd = JSON.parse(localStorage.getItem('course_done') || '{}'); cd[id] = { score: 1, date: '2026-12-06', synced: false }; localStorage.setItem('course_done', JSON.stringify(cd));
+    localStorage.setItem('outbox', JSON.stringify([{ id: 'w1', at: '2026-12-06T00:00:00Z', label: 'Lesson', events: [{ type: 'lesson', lesson_id: id, status: 'done' }] }]));
+  }, lid);
+  await open('course');
+  const lab = page.locator('[data-unsynced="' + lid + '"]');
+  check('offline lesson shows a not saved yet label', !!lid && (await lab.count()) === 1 && /not saved yet/.test(await lab.innerText()));
+  mode = 'ok';
+  await open('course');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('outbox') || '[]').length === 0, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(200);
+  check('label clears once the outbox sends it', (await page.locator('[data-unsynced]').count()) === 0);
+  check('lesson marked synced after the send', await page.evaluate((id) => JSON.parse(localStorage.getItem('course_done') || '{}')[id].synced === true, lid));
+
   const bw = await page.evaluate(() => document.documentElement.scrollWidth);
   check('no horizontal scroll at 390 px', bw <= 390, 'scrollWidth ' + bw);
   check('no page errors', errors.length === 0, errors.join(' | '));

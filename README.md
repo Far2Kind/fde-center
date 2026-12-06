@@ -47,3 +47,15 @@ npm test                      # validator tests
 
 `.github/workflows/validate.yml` runs the check on every push and pull request, so a bad n8n commit shows red in the Actions tab with the file and field named.
 When n8n changes a feed's shape on purpose, update its schema in the same commit.
+
+## Deploy gate
+
+`.github/workflows/pages.yml` publishes the site only after its `validate` job passes (`deploy` has `needs: validate`).
+If n8n commits a broken feed, the run turns red, the deploy is skipped and the previous site stays live.
+
+To switch it on (once, after merging `devteam` into `main`):
+1. GitHub > Settings > Pages > Build and deployment > Source: **GitHub Actions**.
+2. Check that the next push to `main` shows **validate** then **deploy** in the Actions tab.
+
+With the source on GitHub Actions, branch publishing is off, so no other path can skip the check.
+n8n keeps committing JSON to `main` as before; each commit triggers this workflow.

@@ -1,0 +1,235 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://far2kind.github.io/fde-center/schemas/course.schema.json",
+ "title": "Course: all lessons",
+ "description": "Schema version 1.0 (2026-12-06), derived from the committed course.json. Required fields are checked to 3 levels; deeper fields are type-checked only. Bump the version when n8n changes the shape.",
+ "type": "object",
+ "properties": {
+  "title": {
+   "type": "string"
+  },
+  "version": {
+   "type": "string"
+  },
+  "pass_rule": {
+   "type": "string"
+  },
+  "modules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "area": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "area"
+    ]
+   }
+  },
+  "lessons": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "module": {
+      "type": "string"
+     },
+     "module_title": {
+      "type": "string"
+     },
+     "area": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "objectives": {
+      "type": "string"
+     },
+     "order": {
+      "type": "number"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "why_it_matters": {
+      "type": "string"
+     },
+     "builds_on": {
+      "type": "string"
+     },
+     "concepts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "explain": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "worked_example": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "context": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "think_first": {
+      "type": "string"
+     },
+     "exercise": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "minutes": {
+        "type": "number"
+       },
+       "setup": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "deliverable": {
+        "type": "string"
+       },
+       "done_when": {
+        "type": "string"
+       },
+       "starter_code": {
+        "type": "string"
+       }
+      }
+     },
+     "quiz": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "qid": {
+         "type": "string"
+        },
+        "question": {
+         "type": "string"
+        },
+        "explanation": {
+         "type": "string"
+        },
+        "skill_area": {
+         "type": "string"
+        },
+        "topic": {
+         "type": "string"
+        },
+        "options": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "answer": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "key_terms": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "term": {
+         "type": "string"
+        },
+        "meaning": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "next_preview": {
+      "type": "string"
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "required": [
+     "id",
+     "module",
+     "module_title",
+     "area",
+     "title",
+     "objectives",
+     "order",
+     "summary",
+     "why_it_matters",
+     "builds_on",
+     "concepts",
+     "worked_example",
+     "think_first",
+     "exercise",
+     "quiz",
+     "key_terms",
+     "next_preview",
+     "sources"
+    ]
+   }
+  },
+  "fact_checked": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "title",
+  "version",
+  "pass_rule",
+  "modules",
+  "lessons",
+  "fact_checked"
+ ]
+}

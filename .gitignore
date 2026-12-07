@@ -3,3 +3,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+node_modules
+.devteam/tests/.last-gate.json
+.devteam/tests/.gate-run.log*
+.devteam/tests/.gate-status.json
+package-lock.json

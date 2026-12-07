@@ -78,8 +78,20 @@ td.n{text-align:right;white-space:nowrap}
 pre{background:#0d1433;color:#e7eaf6;border-radius:14px;padding:16px 18px;overflow-x:auto;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;background:#fff}summary{font-weight:700;cursor:pointer;font-size:17px;color:var(--acc)}
+.feedbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:2px solid #f59e0b;background:#fffbeb;color:#1f2937;border-radius:var(--r);padding:12px 16px;margin:0 0 16px;font-size:16px}
+.feedbar.err{border-color:#dc2626;background:#fef2f2}
+.daydone{border:2px solid #16a34a;background:#f0fdf4;color:#14532d}
+.daydone h2{margin:0 0 6px}
+.left{border:2px solid #4f46e5;background:#eef2ff}
+.left ul{margin:8px 0 0;padding-left:20px}.left li{margin:6px 0}
+.left li button{font:inherit;font-weight:700;color:#3730a3;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;min-height:32px}
+.fresh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:14px;color:#4b5563}
+.fresh .stale{font-weight:700;color:#78350f;background:#fde68a;border:1px solid #b45309;border-radius:999px;padding:2px 10px}
+.feedbar button{font:inherit;font-weight:700;border:2px solid currentColor;background:#fff;color:#1f2937;border-radius:10px;padding:6px 14px;cursor:pointer;min-height:40px}
 .toast{position:fixed;right:20px;bottom:20px;background:#101a3f;color:#fff;padding:14px 18px;border-radius:14px;font-weight:600;display:none;z-index:9;max-width:420px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .empty{border:2px dashed #c3cbe0;border-radius:var(--r);padding:26px;font-size:17px;background:#fff}
+.chip.unsynced{background:#f3f4f6;border-color:#9ca3af;color:#374151;font-weight:600}
+.empty[data-empty]{border-color:#a5b4fc;background:#f5f7ff;color:#1f2937}.empty[data-empty] b{display:block;font-size:18px;margin-bottom:4px;color:#3730a3}.empty[data-empty] .next{display:block;margin-top:8px;color:#4b5563;font-size:15px}
 /* hero + ring */
 .hero{border-radius:22px;padding:30px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(135deg,#3730a3,#6d28d9 60%,#9333ea);box-shadow:0 14px 34px rgba(76,29,149,.3);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center}
 .hero .nx{display:inline-block;font-size:14px;font-weight:800;color:#2b2000;background:var(--gold);border-radius:999px;padding:3px 12px}
@@ -244,6 +256,8 @@ const toast = (t) => { const el = $('toast'); el.textContent = t; el.style.displ
 const list = (a) => '<ul class="b">' + (a || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 const chip = (t, c) => t ? '<span class="chip ' + (c || '') + '">' + esc(t) + '</span>' : '';
 const pct = (v) => v == null ? '–' : v + '%';
+// Empty state: valid data with nothing to show today (neutral), never the red feed error.
+const emptyState = (view, title, text, next) => '<div class="empty" role="status" data-empty="' + view + '"><b>' + esc(title) + '</b>' + esc(text) + (next ? '<span class="next">Next: ' + esc(next) + '</span>' : '') + '</div>';
 
 async function getJson(path) {
   const urls = ['https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + path, path + '?t=' + Date.now()];
@@ -256,6 +270,72 @@ async function getJson(path) {
   return null;
 }
 
+// Feeds: each one keeps its last good copy on this device (localStorage), so a failed fetch shows that copy with a notice.
+const FEEDS = { fdc: ['fdc.json', 'daily content'], prog: ['progress.json', 'progress'], course: ['course.json', 'course'], refs: ['references.json', 'references'] };
+const TAB_FEED = { insights: 'refs', refs: 'refs', course: 'course', today: 'fdc', quiz: 'fdc', jobs: 'fdc', weekly: 'fdc', archive: 'fdc', skills: 'prog', reading: 'prog' };
+S.feeds = {};
+const fmtWhen = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso || '').slice(0, 16).replace('T', ' ') : d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+async function loadFeed(name, url) {
+  url = url || FEEDS[name][0];
+  const data = await getJson(url);
+  if (data && typeof data === 'object') {
+    const at = new Date().toISOString();
+    store.set('feed_' + name, { at, data });
+    S.feeds[name] = { state: 'live', at, updated: data.updated || null };
+    return data;
+  }
+  const c = store.get('feed_' + name, null);
+  if (c && c.data && typeof c.data === 'object') {
+    S.feeds[name] = { state: 'stale', at: c.at, updated: c.data.updated || null };
+    return c.data;
+  }
+  S.feeds[name] = { state: 'error' };
+  return null;
+}
+function applyFeed(name, data) {
+  if (name === 'refs') { S.refs = data || { items: [], sources: [] }; (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); }); }
+  if (name === 'fdc') {
+    S.fdc = data || {};
+    ['roleplay', 'interview'].forEach((k) => { const it = (S.fdc.weekly || {})[k]; const f = store.get('fb_' + k, null); if (it && f && store.get('fbweek_' + k, '') === it.week) S.fb[k] = f; });
+    $('upd').textContent = S.fdc.updated ? 'Updated ' + String(S.fdc.updated).slice(0, 16).replace('T', ' ') + ' JST' : (S.feeds.fdc && S.feeds.fdc.state === 'error' ? 'Daily content not loaded' : 'Waiting for the first daily run');
+  }
+  if (name === 'prog') S.prog = data || {};
+  if (name === 'course') S.course = data;
+}
+function feedBar(name) {
+  const f = S.feeds[name];
+  if (!f || f.state === 'live') return '';
+  const label = FEEDS[name][1];
+  if (f.state === 'stale') return '<div class="feedbar" role="status" data-feedbar="' + name + '">⚠️ <span><b>Showing your last good ' + esc(label) + '</b> from ' + esc(fmtWhen(f.updated || f.at)) + '. The latest update could not be loaded.</span><button data-retry="' + name + '">Retry</button></div>';
+  return '';
+}
+// Freshness: how old each feed's data is, shown under the section title. Older than 36 hours = stale label (text, not color alone).
+const STALE_H = 36;
+function ago(iso, now) {
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return null;
+  const m = Math.max(0, Math.round(((now || Date.now()) - t) / 60000));
+  if (m < 60) return m <= 1 ? 'just now' : m + ' min ago';
+  const h = Math.round(m / 60);
+  if (h < 48) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  const d = Math.round(h / 24);
+  return d + ' days ago';
+}
+function freshLine(name) {
+  if (name === 'course') { const c = S.course; return c && c.version ? '<div class="fresh" data-fresh="course">Course version ' + esc(c.version) + '</div>' : ''; }
+  const data = { fdc: S.fdc, prog: S.prog, refs: S.refs }[name] || {};
+  const u = data.updated || (S.feeds[name] || {}).updated;
+  if (!u) return '';
+  const a = ago(u);
+  if (!a) return '';
+  const old = (Date.now() - new Date(u).getTime()) / 3600000 > STALE_H;
+  return '<div class="fresh" data-fresh="' + name + '"' + (old ? ' data-stale="1"' : '') + '><span>' + esc(FEEDS[name][1].replace(/^./, (c) => c.toUpperCase())) + ' updated ' + esc(a) + '</span>'
+    + (old ? '<span class="stale">Stale: not updated for over ' + STALE_H + ' hours</span>' : '') + '</div>';
+}
+function feedError(name) {
+  return '<div class="feedbar err" role="alert" data-feederr="' + name + '">❌ <span><b>Could not load the ' + esc(FEEDS[name][1]) + '.</b> Check your connection, then try again.</span><button data-retry="' + name + '">Retry</button></div>';
+}
+
 function token() {
   let t = store.get('fde_token', '');
   if (!t) {
@@ -265,17 +345,88 @@ function token() {
   return store.get('fde_token', '');
 }
 
-async function send(events, label) {
-  const t = token();
-  if (!t) { toast('Add your dashboard token in the Reading tab settings first'); return null; }
+// Writes to the n8n webhook. A failed write is kept in an on-device outbox and resent on Retry or the next load,
+// so a quiz answer or a finished lesson is never silently lost. Scoring requests are not queued: their answer stays
+// as a draft and the reply (the score) only makes sense right away.
+const OUTBOX = 'outbox';
+const NO_QUEUE = { scenario: 1, roleplay: 1, interview: 1 };
+const outbox = () => { const o = store.get(OUTBOX, []); return Array.isArray(o) ? o : []; };
+async function post(t, events) {
   try {
     const r = await fetch(CFG.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, events }) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401 || j.ok === false) { toast('Token rejected. Check it in Reading → Settings'); return null; }
-    if (j.progress) { S.prog = j.progress; renderKpis(); }
+    if (r.status === 401 || r.status === 403 || j.ok === false) return { status: 'auth' };
+    if (!r.ok) return { status: 'fail' };
+    return { status: 'ok', j };
+  } catch (e) { return { status: 'fail' }; }
+}
+function queueWrite(events, label) {
+  const o = outbox();
+  o.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), label: label || 'Update', events });
+  store.set(OUTBOX, o);
+}
+function markSynced(events) {
+  const ids = events.filter((e) => e.type === 'lesson').map((e) => e.lesson_id);
+  if (!ids.length) return;
+  const cd = store.get('course_done', {});
+  ids.forEach((id) => { if (cd[id]) cd[id].synced = true; });
+  store.set('course_done', cd);
+}
+// Lessons finished on this device whose completion is still in the outbox (not reached n8n yet).
+function pendingLessons() {
+  const ids = new Set();
+  outbox().forEach((w) => (w.events || []).forEach((e) => { if (e.type === 'lesson' && e.lesson_id) ids.add(e.lesson_id); }));
+  return ids;
+}
+function pendingBar() {
+  const n = outbox().length;
+  if (!n && !S.authIssue) return '';
+  if (S.authIssue) return '<div class="feedbar err" role="alert" data-pending="auth">🔑 <span><b>Your dashboard token is missing or was rejected.</b> ' + (n ? n + (n === 1 ? ' update is' : ' updates are') + ' kept on this device and sent once the token works.' : '') + ' Enter it again in Reading → Settings.</span><button data-tab="reading">Open settings</button></div>';
+  return '<div class="feedbar" role="status" data-pending="' + n + '">⏳ <span><b>' + n + (n === 1 ? ' update was' : ' updates were') + ' not saved yet.</b> ' + (n === 1 ? 'It is' : 'They are') + ' kept on this device and sent again automatically.</span><button data-resend="1">Retry now</button></div>';
+}
+async function flushOutbox() {
+  const o = outbox();
+  const t = store.get('fde_token', '');
+  if (!o.length) { if (t) S.authIssue = false; return { sent: 0, left: 0 }; }
+  if (!t) { S.authIssue = true; return { sent: 0, left: o.length }; }
+  const left = [];
+  let sent = 0, stop = null;
+  for (const w of o) {
+    if (stop) { left.push(w); continue; }
+    const r = await post(t, w.events);
+    if (r.status === 'ok') { sent++; markSynced(w.events); if (r.j.progress) S.prog = r.j.progress; } else { left.push(w); stop = r.status; }
+  }
+  // keep writes queued while this flush ran
+  const now = outbox(), seen = new Set(o.map((w) => w.id));
+  store.set(OUTBOX, left.concat(now.filter((w) => !seen.has(w.id))));
+  S.authIssue = stop === 'auth';
+  return { sent, left: outbox().length };
+}
+
+async function send(events, label) {
+  const t = token();
+  const queueable = !events.some((e) => NO_QUEUE[e.type]);
+  if (!t) {
+    S.authIssue = true;
+    if (queueable) { queueWrite(events, label); render(); toast('Not saved yet: add your dashboard token in Reading → Settings'); return { queued: true }; }
+    toast('Add your dashboard token in the Reading tab settings first'); render(); return null;
+  }
+  // older queued writes go first, so the order of answers is kept
+  if (outbox().length) await flushOutbox();
+  const r = await post(t, events);
+  if (r.status === 'ok') {
+    S.authIssue = false;
+    if (r.j.progress) S.prog = r.j.progress;
+    renderKpis();
     toast(label || 'Saved');
-    return j;
-  } catch (e) { toast('Could not reach n8n. Your answer is kept on this device.'); return null; }
+    return r.j;
+  }
+  if (r.status === 'auth') S.authIssue = true;
+  if (!queueable) { toast(r.status === 'auth' ? 'Token rejected. Check it in Reading → Settings' : 'Could not reach n8n. Your answer is kept as a draft; submit again later.'); render(); return null; }
+  queueWrite(events, label);
+  render();
+  toast(r.status === 'auth' ? 'Token rejected. Your update is kept on this device' : 'Not saved yet. Kept on this device and sent again automatically');
+  return { queued: true };
 }
 
 const AREA_COLOR = { 'Customer & business': '#ea580c', 'Coding': '#2563eb', 'Data': '#0891b2', 'LLM apps': '#7c3aed', 'Cloud & deployment': '#16a34a', 'Security & governance': '#dc2626', 'Delivery': '#b45309' };
@@ -321,7 +472,7 @@ function courseState() {
 }
 function heroCard(compact) {
   const c = S.course;
-  if (!c) return '';
+  if (!c || !(c.lessons || []).length) return '';
   const { L, done, cur } = courseState();
   const p = Math.round(100 * done.size / L.length);
   const st = (S.prog || {}).streak || {};
@@ -338,9 +489,10 @@ function heroCard(compact) {
 }
 function vCourse() {
   const c = S.course;
-  if (!c || !(c.lessons || []).length) return '<div class="empty">The course is being generated. Reload in a few minutes.</div>';
+  if (!c || !(c.lessons || []).length) return emptyState('course', 'No lessons yet', 'The course is being generated by the Course Builder workflow.', 'reload in a few minutes.');
   if (S.lesson) return vLesson(c.lessons.find((l) => l.id === S.lesson));
   const { L, done, cur, unlocked } = courseState();
+  const pend = pendingLessons();
   let h = '<div class="eyebrow">🎓 ' + esc(c.title) + '</div><h1 style="margin-bottom:18px">Your learning path</h1>' + heroCard(false);
   h += '<p class="muted" style="margin-top:16px">✅ Pass rule: ' + esc(c.pass_rule) + '. Every lesson is open: pick any one you like.</p>';
   const mods = c.modules || [];
@@ -358,8 +510,9 @@ function vCourse() {
         const isD = done.has(l.id), isC = cur && cur.id === l.id, open = unlocked(l);
         const cls = isD ? 'd' : isC ? 'c' : '';
         const nref = refsFor(l.id).length;
+        const unsynced = isD && pend.has(l.id);
         return '<li class="' + cls + '"><span class="node">' + (isD ? '✓' : (i + 1)) + '</span>'
-          + '<div><a class="t" href="#course" data-open="' + esc(l.id) + '">' + esc(l.title) + '</a>' + (nref ? ' <span class="chip nref">📰 ' + nref + (nref === 1 ? ' article' : ' articles') + '</span>' : '')
+          + '<div><a class="t" href="#course" data-open="' + esc(l.id) + '">' + esc(l.title) + '</a>' + (unsynced ? ' <span class="chip unsynced" data-unsynced="' + esc(l.id) + '" title="Finished on this device; sent to n8n when the connection works">⏳ not saved yet</span>' : '') + (nref ? ' <span class="chip nref">📰 ' + nref + (nref === 1 ? ' article' : ' articles') + '</span>' : '')
           + (isC ? '<div class="muted">Up next · ' + esc(l.summary || '') + '</div>' : '') + '</div>'
           + (isC ? '<button class="btn" data-open="' + esc(l.id) + '">Continue</button>' : !isD ? '<button class="btn ghost sm" data-open="' + esc(l.id) + '">Open</button>' : '<span class="m">' + esc(((l.exercise || {}).minutes || '') + (l.exercise ? ' min' : '')) + '</span>') + '</li>'; }).join('')
       + '</ol></section>';
@@ -368,6 +521,7 @@ function vCourse() {
 }
 function vLesson(l) {
   if (!l) { S.lesson = null; return vCourse(); }
+  if (!l.summary && !l.objectives && !(l.quiz || []).length && !l.exercise && !l.worked_example) return '<button class="btn ghost sm" data-back="1">← All lessons</button>' + emptyState('lesson', 'This lesson has no content yet', 'The Course Builder has not filled in this lesson.', 'pick another lesson; this one fills in on the next course run.');
   const { done } = courseState();
   const ans = Object.assign({}, store.get('lq_' + l.id, {}), S.lq[l.id] || {});
   S.lq[l.id] = ans;
@@ -449,7 +603,7 @@ async function completeLesson(id) {
     my_answer: q.options[ans[q.qid].pick], correct: ans[q.qid].correct, repeat: false, interval_days: 0 }));
   ev.push({ type: 'lesson', lesson_id: id, title: l.title, module: l.module, skill_area: l.area, status: 'done', quiz_score: score, exercise_done: true, reflection: store.get('refl_' + id, '') });
   const r = await send(ev, 'Lesson ' + id + ' complete');
-  const cd = store.get('course_done', {}); cd[id] = { score, date: new Date().toISOString().slice(0, 10), synced: !!r }; store.set('course_done', cd);
+  const cd = store.get('course_done', {}); cd[id] = { score, date: new Date().toISOString().slice(0, 10), synced: !!(r && !r.queued) }; store.set('course_done', cd);
   render();
 }
 
@@ -457,7 +611,7 @@ async function completeLesson(id) {
 // ---------- Insights
 function vInsights() {
   const D = ((S.refs || {}).digests) || [];
-  if (!D.length) return '<div class="eyebrow">💡 Daily insights</div><h1>What changed yesterday</h1><div class="empty">The first digest is written by the crawler at 05:30 JST. It summarizes everything new from the day before.</div>';
+  if (!D.length) return '<div class="eyebrow">💡 Daily insights</div><h1>What changed yesterday</h1>' + emptyState('insights', 'No digest yet', 'The crawler writes a digest each morning at 05:30 JST. It summarizes everything new from the day before.', 'check back after the next morning run, or read References meanwhile.');
   const d = D[Math.min(S.dg, D.length - 1)];
   const L = (S.course || {}).lessons || [];
   const day = (x) => new Date(x + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -520,8 +674,9 @@ function vRefs() {
     + '<select data-rf="fresh">' + opt('fresh', '', 'All dates') + opt('fresh', 'new', '🆕 New only') + '</select>'
     + '<select data-rf="lang">' + opt('lang', '', 'EN + JA') + opt('lang', 'en', 'English') + opt('lang', 'ja', '日本語') + '</select>'
     + ((q.q || q.area || q.cat || q.lang || q.fresh) ? '<button class="btn ghost" data-rclear="1">Clear</button>' : '') + '</div>';
-  if (!items.length) h += '<div class="empty">The crawler has not saved references yet. They appear after the first daily run (05:30 JST).</div>';
-  else h += '<p class="muted"><b>' + hit.length + '</b> results</p>' + refTable(hit.slice(0, q.n), true)
+  if (!items.length) h += emptyState('refs', 'No references saved yet', 'Articles appear after the crawler\'s first daily run (05:30 JST).', 'come back tomorrow morning.');
+  else if (!hit.length) h += emptyState('refs-filter', 'No articles match these filters', 'Nothing in the knowledge base matches the search and filters you set.', 'clear the filters or try a shorter search.');
+  else if (hit.length) h += '<p class="muted"><b>' + hit.length + '</b> results</p>' + refTable(hit.slice(0, q.n), true)
     + (hit.length > q.n ? '<div class="row"><button class="btn ghost" data-more="1">Show more</button></div>' : '');
   h += '<h2 class="sec" style="margin-top:34px"><span class="hi" style="background:#4f46e5">📡</span>Sources we crawl daily</h2><div class="srcgrid">'
     + cats.map((c) => '<div class="card"><h3>' + esc(c) + '</h3><ul class="srcl">' + (R.sources || []).filter((s) => s.category === c).map((s) =>
@@ -530,17 +685,47 @@ function vRefs() {
 }
 
 // ---------- Today
+// Today plan: answer today's quiz (repeats come in it), finish one course lesson step, read one of the top updates.
+// All three done = the learning day counts (North Star), recorded once per day through the outbox.
+const isoDay = () => new Date().toISOString().slice(0, 10);
+function todayPlan(t) {
+  const q = t.quiz || [];
+  const ans = Object.assign({}, store.get('quiz_' + t.date, {}), S.quiz || {});
+  const qLeft = q.filter((x) => !ans[x.qid]).length;
+  const cd = store.get('course_done', {});
+  const L = ((S.course || {}).lessons) || [];
+  const allDone = L.length > 0 && L.every((l) => cd[l.id]);
+  const lessonDone = !L.length || allDone || Object.values(cd).some((v) => v && v.date === isoDay());
+  const newsDone = !(t.news || []).length || !!store.get('news_' + t.date, false);
+  const cur = L.length ? courseState().cur : null;
+  return [
+    { key: 'review', done: qLeft === 0, label: 'Answer today\'s quiz and repeats (' + qLeft + ' left)', btn: '<button data-tab="quiz">Open quiz</button>' },
+    { key: 'lesson', done: lessonDone, label: 'Finish one course lesson step', btn: cur ? '<button data-open="' + esc(cur.id) + '">Continue lesson</button>' : '' },
+    { key: 'news', done: newsDone, label: 'Read one of the top 5 updates', btn: '<button data-jump="news">Go to updates</button>' },
+  ];
+}
+function recordDay(t) {
+  if (store.get('activeday_' + t.date, false)) return;
+  store.set('activeday_' + t.date, true);
+  send([{ type: 'active_day', date: t.date }], 'Learning day recorded');
+}
 function vToday() {
   const t = (S.fdc || {}).today;
-  if (!t) return '<div class="empty">No content yet. Run the "FDE Daily Content" workflow in n8n once, then reload.</div>';
+  if (!t) return emptyState('today', 'Nothing for today yet', 'Today\'s skill, news, scenario and task appear after the daily content run.', 'run the "FDE Daily Content" workflow in n8n once, then reload.');
   const s = t.skill_of_day || {}, u = t.use_case || {}, sc = t.scenario || {}, h = t.hands_on || {};
   const done = store.get('task_' + t.date, false);
   const fb = S.fb['scenario_' + t.date] || store.get('fb_scenario_' + t.date, null);
   const hr = new Date().getHours();
-  return '<div class="eyebrow">📅 ' + esc(t.weekday + ', ' + t.date) + '</div><h1 style="margin-bottom:18px">' + (hr < 11 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ', Maxim</h1>'
+  const steps = todayPlan(t), left = steps.filter((x) => !x.done), dayDone = !left.length;
+  if (dayDone && !store.get('activeday_' + t.date, false)) setTimeout(() => recordDay(t), 0);
+  const st = (S.prog || {}).streak || {};
+  const head = dayDone
+    ? '<div class="card daydone" role="status" data-daydone="1"><h2>✅ Day done</h2><p style="margin:0">Quiz, lesson step and news are complete. This learning day counts.</p><p style="margin:8px 0 0"><b>🔥 ' + (st.current || 0) + ' day streak</b></p></div>'
+    : '<div class="card left" data-left="' + left.length + '"><h2 style="margin:0">Left today: ' + left.length + ' of ' + steps.length + '</h2><ul>' + left.map((x) => '<li data-step="' + x.key + '">' + esc(x.label) + ' ' + x.btn + '</li>').join('') + '</ul></div>';
+  const body = '<div class="eyebrow">📅 ' + esc(t.weekday + ', ' + t.date) + '</div><h1 style="margin-bottom:18px">' + (hr < 11 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ', Maxim</h1>'
     + courseCard()
-    + '<h2><span class="hi" style="background:#2563eb">📰</span>Top 5 updates</h2><div class="news">'
-    + (t.news || []).map((n) => '<div class="nitem" style="--c:' + col(n.skill_area) + '"><h3 style="margin:0 0 4px"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + ' ↗</a></h3>'
+    + '<h2 id="sec-news"><span class="hi" style="background:#2563eb">📰</span>Top 5 updates</h2><div class="news">'
+    + (t.news || []).map((n) => '<div class="nitem" style="--c:' + col(n.skill_area) + '"><h3 style="margin:0 0 4px"><a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-news="1">' + esc(n.title) + ' ↗</a></h3>'
       + '<p style="margin:4px 0 10px">' + esc(n.summary) + '</p><div class="eyebrow">' + area(n.skill_area) + '<span>' + esc(n.source) + '</span></div></div>').join('')
     + '</div>'
     + '<div class="two" style="margin-top:28px">'
@@ -558,6 +743,7 @@ function vToday() {
       + '<ol class="b">' + (h.steps || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol><div class="kv"><b>Done when</b><span>' + esc(h.done_when) + '</span><b>Stretch</b><span>' + esc(h.stretch) + '</span></div>'
       + '<div class="row"><button class="btn ' + (done ? 'ghost' : '') + '" id="taskDone" ' + (done ? 'disabled' : '') + '>' + (done ? '✓ Done today' : 'Mark as done') + '</button></div></div>'
     + '</div>';
+  return dayDone ? head + '<details data-didtoday><summary>Show what I did today</summary>' + body + '</details>' : head + body;
 }
 function courseCard() { return heroCard(true); }
 function fbHtml(fb) {
@@ -570,7 +756,7 @@ function fbHtml(fb) {
 // ---------- Quiz
 function vQuiz() {
   const t = (S.fdc || {}).today;
-  if (!t || !(t.quiz || []).length) return '<div class="empty">No quiz yet today.</div>';
+  if (!t || !(t.quiz || []).length) return emptyState('quiz', 'No quiz yet today', 'Today\'s questions and your repeats arrive with the daily content run.', 'open the Course and take a lesson quiz meanwhile.');
   const saved = store.get('quiz_' + t.date, {});
   S.quiz = Object.assign({}, saved, S.quiz);
   const answered = Object.keys(S.quiz).length, total = t.quiz.length;
@@ -621,7 +807,7 @@ function radar(levels, before) {
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Skill radar">' + g + '</svg>';
 }
 function trend(hist) {
-  if (!hist || hist.length < 2) return '<div class="empty">The trend line appears after your second rating or level change.</div>';
+  if (!hist || hist.length < 2) return emptyState('trend', 'No trend yet', 'The trend line appears after your second rating or level change.');
   const W = 520, H = 260, P = 34;
   const xs = (i) => P + i * (W - 2 * P) / (hist.length - 1), ys = (v) => H - P - (v - 1) * (H - 2 * P) / 4;
   const avg = hist.map((h) => AREAS.reduce((s, a) => s + (h.levels[a] || 0), 0) / AREAS.length);
@@ -636,7 +822,8 @@ function vSkills() {
   const cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const old = hist.filter((h) => h.date <= cut).pop() || (hist.length > 1 ? hist[0] : null);
   const ba = (p.quiz || {}).by_area || {}, lp = p.last_practiced || {};
-  return '<h2>🕸️ Skill map</h2><div class="two"><div class="card"><h3>Levels now' + (old ? ' vs ' + esc(old.date) + ' (dashed)' : '') + '</h3><div class="fig">' + radar(lv, old && old.levels) + '</div></div>'
+  const noLevels = !AREAS.some((a) => lv[a]);
+  return '<h2>🕸️ Skill map</h2>' + (noLevels ? emptyState('skills', 'No skill levels yet', 'The radar fills in once you rate yourself or answer quizzes.', 'rate each area below from 1 to 5.') : '') + '<div class="two"><div class="card"><h3>Levels now' + (old ? ' vs ' + esc(old.date) + ' (dashed)' : '') + '</h3><div class="fig">' + radar(lv, old && old.levels) + '</div></div>'
     + '<div class="card"><h3>Average level over time</h3><div class="fig" style="height:280px">' + trend(hist) + '</div></div></div>'
     + '<h2>Rate yourself and track practice</h2><div class="card"><table><thead><tr><th>Skill area</th><th>Level (click to update)</th><th>Quiz accuracy</th><th>Last practiced</th></tr></thead><tbody>'
     + AREAS.map((a) => '<tr><td><b>' + esc(a) + '</b></td><td class="lv">' + [1, 2, 3, 4, 5].map((n) => '<button data-rate="' + esc(a) + '" data-lv="' + n + '" class="' + ((lv[a] || 0) === n ? 'on' : '') + '">' + n + '</button>').join('') + '</td>'
@@ -647,7 +834,7 @@ function vSkills() {
 // ---------- Jobs
 function vJobs() {
   const j = (S.fdc || {}).jobs;
-  if (!j) return '<div class="empty">Job market data appears after the first daily run.</div>';
+  if (!j) return emptyState('jobs', 'No job market data yet', 'Postings and skill demand appear after the first daily content run.', 'check back tomorrow.');
   const top = j.top_skills || [], mx = Math.max(1, ...top.map((s) => s.share));
   const filt = store.get('jobs_jp', false);
   const posts = (j.postings || []).filter((p) => !filt || p.japan);
@@ -717,6 +904,7 @@ function vArchive() {
   const q = (store.get('arc_q', '') || '').toLowerCase();
   const hit = (a) => !q || JSON.stringify(a).toLowerCase().includes(q);
   const rows = arc.filter(hit);
+  if (!arc.length) return '<h2>🗂️ Archive, last 30 days</h2>' + emptyState('archive', 'No past days yet', 'Each finished day is kept here for 30 days.', 'come back after your first full day.');
   return '<h2>🗂️ Archive, last 30 days</h2><input id="arcQ" placeholder="Search topics, use cases, scenarios, news" value="' + esc(q) + '"><p class="muted">' + rows.length + ' of ' + arc.length + ' days</p>'
     + rows.map((a) => '<details><summary>' + esc(a.date) + ': ' + esc((a.skill_of_day || {}).topic) + '</summary>'
       + '<p>' + chip((a.skill_of_day || {}).area) + '</p>' + list((a.skill_of_day || {}).explanation)
@@ -730,7 +918,9 @@ function vArchive() {
 function render() {
   nav();
   const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
-  try { $('main').innerHTML = v(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; }
+  const fd = TAB_FEED[S.tab];
+  if (fd && S.feeds[fd] && S.feeds[fd].state === 'error') { $('main').innerHTML = pendingBar() + feedError(fd); return; }
+  try { $('main').innerHTML = pendingBar() + (fd ? feedBar(fd) : '') + (fd && !S.lesson ? freshLine(fd) : '') + v(); } catch (e) { $('main').innerHTML = '<div class="empty">This tab could not be shown. Reload the page or try again later.</div>'; }
 }
 
 async function scoreOpen(kind, key, ev) {
@@ -742,11 +932,18 @@ async function scoreOpen(kind, key, ev) {
   } else render();
 }
 
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-news]');
+  const t = (S.fdc || {}).today;
+  if (a && t && !store.get('news_' + t.date, false)) { store.set('news_' + t.date, true); setTimeout(render, 50); }
+});
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button, a[data-open]');
   if (b && b.tagName === 'A') e.preventDefault();
   if (!b) return;
   const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (b.dataset.resend) { b.disabled = true; b.textContent = 'Sending…'; const r = await flushOutbox(); renderKpis(); render(); toast(r.left ? (S.authIssue ? 'Token rejected. Check it in Reading → Settings' : 'Still could not reach n8n. Kept on this device') : 'All updates saved'); return; }
+  if (b.dataset.retry) { const n = b.dataset.retry; if (!FEEDS[n]) return; b.disabled = true; b.textContent = 'Loading…'; const d = await loadFeed(n); if (d || !S.feeds[n] || S.feeds[n].state !== 'error') applyFeed(n, d); renderKpis(); render(); toast(S.feeds[n].state === 'live' ? 'Loaded the latest ' + FEEDS[n][1] : 'Still could not load the ' + FEEDS[n][1]); return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.lesson = null; location.hash = S.tab; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.q) return answer(+b.dataset.q, +b.dataset.k);
   if (b.dataset.open) { S.tab = 'course'; S.lesson = b.dataset.open; S.ltab = 'think'; S.mod = (S.course.lessons.find((x) => x.id === b.dataset.open) || {}).module; location.hash = 'course'; render(); window.scrollTo(0, 0); return; }
@@ -778,7 +975,7 @@ document.addEventListener('click', async (e) => {
   if (b.id === 'taskDone') { const h = t.hands_on || {}; const r = await send([{ type: 'task_done', skill_area: h.area, title: h.title }], 'Nice. Task logged'); if (r) { store.set('task_' + t.date, true); render(); } return; }
   if (b.id === 'pfSave') { const pf = w.portfolio; await send([{ type: 'portfolio', week: pf.week, title: pf.title, status: $('pfStatus').value, url: $('pfUrl').value.trim() }], 'Portfolio status saved'); render(); return; }
   if (b.id === 'rdAdd') { const ti = $('rdTitle').value.trim(); if (!ti) return toast('Add a title'); await send([{ type: 'reading', title: ti, url: $('rdUrl').value.trim(), skill_area: $('rdArea').value, status: 'to read' }], 'Added'); render(); return; }
-  if (b.id === 'tokSave') { store.set('fde_token', $('tok').value.trim()); toast('Token saved on this device'); return; }
+  if (b.id === 'tokSave') { store.set('fde_token', $('tok').value.trim()); S.authIssue = false; const r = await flushOutbox(); renderKpis(); render(); toast(r.sent ? 'Token saved. ' + r.sent + ' kept ' + (r.sent === 1 ? 'update' : 'updates') + ' sent' : 'Token saved on this device'); return; }
   if (b.id === 'liCopy') { try { await navigator.clipboard.writeText((w.linkedin || {}).draft || ''); toast('Copied'); } catch (err) { toast('Select the text and copy it'); } }
 });
 document.addEventListener('change', async (e) => {
@@ -805,14 +1002,12 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   const h = location.hash.slice(1);
   if (TABS.some(([k]) => k === h)) S.tab = h;
   nav();
-  const [fdc, prog, course, refs] = await Promise.all([getJson('fdc.json'), getJson('progress.json'), getJson('course.json'), getJson('references.json')]);
-  S.refs = refs || { items: [], sources: [] };
-  (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); });
-  S.fdc = fdc || {}; S.prog = prog || {}; S.course = course;
-  ['roleplay', 'interview'].forEach((k) => { const it = (S.fdc.weekly || {})[k]; const f = store.get('fb_' + k, null); if (it && f && store.get('fbweek_' + k, '') === it.week) S.fb[k] = f; });
-  $('upd').textContent = S.fdc.updated ? 'Updated ' + String(S.fdc.updated).slice(0, 16).replace('T', ' ') + ' JST' : 'Waiting for the first daily run';
+  const names = ['fdc', 'prog', 'course', 'refs'];
+  const data = await Promise.all(names.map((n) => loadFeed(n)));
+  names.forEach((n, i) => applyFeed(n, data[i]));
   renderKpis();
   render();
+  if (outbox().length && store.get('fde_token', '')) { const r = await flushOutbox(); renderKpis(); render(); if (r.sent) toast(r.sent + (r.sent === 1 ? ' kept update' : ' kept updates') + ' saved'); }
 })();
 }
 </script>

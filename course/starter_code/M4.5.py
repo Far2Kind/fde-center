@@ -15,18 +15,27 @@ def embed(q):
     return oai.embeddings.create(model="text-embedding-3-small", input=[q]).data[0].embedding
 
 
+def tokens(text):
+    # \w+ finds words in English; Japanese has no spaces, so use character bigrams for CJK text
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    cjk = re.sub(r"[^\u3040-\u30ff\u4e00-\u9fff]", "", text)
+    return set(words) | {cjk[i:i + 2] for i in range(len(cjk) - 1)}
+
+
 def keyword_score(query, text):
-    q = set(re.findall(r"\w+", query.lower()))
-    t = set(re.findall(r"\w+", text.lower()))
-    return len(q & t) / max(1, len(q))  # share of query words found in the chunk, 0 to 1
+    q, t = tokens(query), tokens(text)
+    return len(q & t) / max(1, len(q))  # share of query terms found in the chunk, 0 to 1
 
 
-def search(query, n=50, k=5, alpha=0.7, flt=None):
+def search(query, n=50, k=5, alpha=0.7, flt=None, retrieve=100):
+    # 1) vector search for a wide pool, 2) hybrid score, 3) keep the top n, 4) rerank only those n
+    # Note: the keyword score only re-scores the vector pool. A real hybrid also runs a separate
+    # keyword (BM25 or sparse) search and merges both lists, so exact SKUs missed by vectors still appear.
     t0 = time.time()
-    res = index.query(vector=embed(query), top_k=n, include_metadata=True, filter=flt)
+    res = index.query(vector=embed(query), top_k=retrieve, include_metadata=True, filter=flt)
     t_vec = time.time() - t0
     cands = [(m.id, m.metadata.get("text", ""), alpha * m.score + (1 - alpha) * keyword_score(query, m.metadata.get("text", ""))) for m in res.matches]
-    cands.sort(key=lambda c: c[2], reverse=True)
+    cands = sorted(cands, key=lambda c: c[2], reverse=True)[:n]
     t1 = time.time()
     scores = reranker.predict([(query, c[1]) for c in cands]) if cands else []
     t_rr = time.time() - t1

@@ -6,7 +6,7 @@ A static dashboard on GitHub Pages, fed every day by n8n.
 ## What's in the dashboard
 
 - **Insights**: daily digest of what changed in the field yesterday, every point linked to its source
-- **Course**: 46 lessons in 8 modules, each with think-first, concepts, worked example, exercise, quiz and sources
+- **Course**: 57 lessons in 8 modules, each with think-first, concepts, worked example, exercise, quiz and sources
 - **Today**: warm-up, use case, scenario, hands-on task, news
 - **Quiz**: daily questions plus spaced repetition (1, 3, 7, 21 days)
 - **Skill map, Job market, Weekly, Reading, Archive**

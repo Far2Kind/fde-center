@@ -5,7 +5,7 @@ from openai import OpenAI
 from pinecone import Pinecone, ServerlessSpec
 
 EMBED_MODEL = "text-embedding-3-small"
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-5-mini")
+LLM_MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
 INDEX = os.getenv("PINECONE_INDEX_NAME", "store-manuals")
 CHUNK_TOKENS, OVERLAP = 500, 50
 MIN_SCORE = float(os.getenv("MIN_SCORE", "0.35"))  # tune on your own data; good thresholds differ by model and corpus
@@ -48,7 +48,8 @@ def retrieve(question, top_k=6):
 
 SYSTEM = ("You answer store operations questions using only the excerpts provided. "
           "After each sentence that uses an excerpt, add its id in square brackets, e.g. [manual1.txt#0]. "
-          "If the excerpts do not contain the answer, say: I don't know based on the provided documents.")
+          "If the excerpts do not contain the answer, say: I don't know based on the provided documents. "
+          "End with a block that starts with 'Sources:' and lists each excerpt id you used, one per line.")
 
 
 def answer(question, hits):

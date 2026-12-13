@@ -4,7 +4,7 @@ from jsonschema import ValidationError, validate
 from openai import OpenAI
 
 client = OpenAI()
-MODEL = os.getenv("LLM_MODEL", "gpt-5-mini")
+MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
 SCHEMA = json.load(open("restock_schema.json"))
 SYSTEM_PROMPT = open("prompt_restock.txt").read()
 

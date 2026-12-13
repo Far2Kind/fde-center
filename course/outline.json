@@ -89,13 +89,31 @@
    "order": 5
   },
   {
+   "id": "M1.6",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "Why AI pilots stall, and how FDEs prevent it",
+   "objectives": "Name the common failure pattern of AI pilots; link each failure to its root cause; apply one FDE fix per cause to the store-manual assistant",
+   "order": 6
+  },
+  {
+   "id": "M1.7",
+   "module": "M1",
+   "module_title": "FDE foundations and discovery",
+   "area": "Customer & business",
+   "title": "The pilot plan: baseline, success measure, first slice, first users",
+   "objectives": "Combine metrics, scope and brief into one pilot plan; define how the baseline is measured and what success means; choose the first slice to ship and how the first users come on",
+   "order": 7
+  },
+  {
    "id": "M2.1",
    "module": "M2",
    "module_title": "Python for delivery work",
    "area": "Coding",
    "title": "Project setup: uv/venv, layout, Git basics",
    "objectives": "Create a clean Python project with a virtual env, requirements, .env handling and a first Git commit",
-   "order": 6
+   "order": 8
   },
   {
    "id": "M2.2",
@@ -104,7 +122,7 @@
    "area": "Coding",
    "title": "Working with files, JSON, CSV and pandas",
    "objectives": "Load, clean and summarize CSV and JSON data; write results back out; use pandas groupby",
-   "order": 7
+   "order": 9
   },
   {
    "id": "M2.3",
@@ -113,7 +131,7 @@
    "area": "Coding",
    "title": "Calling REST APIs from Python",
    "objectives": "Use httpx/requests with auth headers, pagination, timeouts and retries with backoff",
-   "order": 8
+   "order": 10
   },
   {
    "id": "M2.4",
@@ -122,7 +140,7 @@
    "area": "Coding",
    "title": "Errors, logging and debugging",
    "objectives": "Structure exceptions, add logging, debug with breakpoints and pdb; read a stack trace fast",
-   "order": 9
+   "order": 11
   },
   {
    "id": "M2.5",
@@ -131,7 +149,7 @@
    "area": "Coding",
    "title": "Testing with pytest",
    "objectives": "Write unit tests and fixtures; mock an HTTP call; run tests before every change",
-   "order": 10
+   "order": 12
   },
   {
    "id": "M2.6",
@@ -140,7 +158,7 @@
    "area": "Coding",
    "title": "Git workflow with a customer team",
    "objectives": "Branches, pull requests, reviews, resolving conflicts, writing good commit messages",
-   "order": 11
+   "order": 13
   },
   {
    "id": "M3.1",
@@ -149,7 +167,7 @@
    "area": "Data",
    "title": "SQL essentials",
    "objectives": "SELECT, WHERE, JOIN, GROUP BY, window basics on SQLite or Postgres; answer business questions with SQL",
-   "order": 12
+   "order": 14
   },
   {
    "id": "M3.2",
@@ -158,7 +176,7 @@
    "area": "Data",
    "title": "Data modeling for small apps",
    "objectives": "Design tables for an app (entities, keys, relations); choose between relational, document and vector storage",
-   "order": 13
+   "order": 15
   },
   {
    "id": "M3.3",
@@ -167,7 +185,7 @@
    "area": "Data",
    "title": "ETL pipelines that can be re-run",
    "objectives": "Extract, transform, load with idempotency, incremental loads and checkpoints; port an n8n flow idea to Python",
-   "order": 14
+   "order": 16
   },
   {
    "id": "M3.4",
@@ -176,7 +194,7 @@
    "area": "Data",
    "title": "Webhooks and event-driven integration",
    "objectives": "Receive and verify webhooks, handle retries and duplicates; when to use n8n vs code",
-   "order": 15
+   "order": 17
   },
   {
    "id": "M3.5",
@@ -185,7 +203,7 @@
    "area": "Data",
    "title": "Data quality checks",
    "objectives": "Validate schemas, nulls, duplicates and freshness; fail loudly; report data issues to the customer",
-   "order": 16
+   "order": 18
   },
   {
    "id": "M3.6",
@@ -194,7 +212,7 @@
    "area": "Data",
    "title": "TypeScript basics for integrations",
    "objectives": "Types, async/await, fetch in Node; write a small typed API client",
-   "order": 17
+   "order": 19
   },
   {
    "id": "M4.1",
@@ -203,7 +221,7 @@
    "area": "LLM apps",
    "title": "LLM APIs: messages, tokens, cost",
    "objectives": "Call a chat model API; control temperature and max tokens; estimate cost per request and per month",
-   "order": 18
+   "order": 20
   },
   {
    "id": "M4.2",
@@ -212,7 +230,7 @@
    "area": "LLM apps",
    "title": "Prompt design and structured outputs",
    "objectives": "Write system prompts with examples; force JSON with schemas; validate and retry on bad output",
-   "order": 19
+   "order": 21
   },
   {
    "id": "M4.3",
@@ -221,7 +239,7 @@
    "area": "LLM apps",
    "title": "Embeddings and vector search",
    "objectives": "Create embeddings, store them in a vector DB, run similarity search; understand cosine similarity and dimensions",
-   "order": 20
+   "order": 22
   },
   {
    "id": "M4.4",
@@ -230,7 +248,7 @@
    "area": "LLM apps",
    "title": "RAG end to end",
    "objectives": "Chunk documents, retrieve, build the prompt, answer with citations; build a working RAG over a small doc set",
-   "order": 21
+   "order": 23
   },
   {
    "id": "M4.5",
@@ -239,7 +257,7 @@
    "area": "LLM apps",
    "title": "Better retrieval: hybrid search, reranking, filters",
    "objectives": "Add keyword search, a reranker and metadata filters; measure the change",
-   "order": 22
+   "order": 24
   },
   {
    "id": "M4.6",
@@ -248,7 +266,34 @@
    "area": "LLM apps",
    "title": "Evals: golden sets and LLM-as-judge",
    "objectives": "Build a golden question set, score answers automatically, catch regressions before launch",
-   "order": 23
+   "order": 25
+  },
+  {
+   "id": "M4.7",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "AI capabilities and limitations",
+   "objectives": "Name the main ways LLMs fail; predict how context length, reasoning effort and input type change quality, cost and speed; decide which steps should stay deterministic",
+   "order": 26
+  },
+  {
+   "id": "M4.8",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Choosing the right model, and migrating when one retires",
+   "objectives": "Read leaderboards for what they measure; compare models on cost per task; assign a model per role; check Japanese quality and open-weight options; run a model migration with an eval set and pinned versions",
+   "order": 27
+  },
+  {
+   "id": "M4.9",
+   "module": "M4",
+   "module_title": "LLM application core",
+   "area": "LLM apps",
+   "title": "Claude platform foundations",
+   "objectives": "Call Claude with the Messages API; define a tool with input_schema; set thinking and effort; cut cost with prompt caching and the Batch API; ground answers with the Files API and citations; choose between the Claude API, Bedrock and Vertex AI for a customer in Japan",
+   "order": 28
   },
   {
    "id": "M5.1",
@@ -257,7 +302,7 @@
    "area": "LLM apps",
    "title": "Tool use and function calling",
    "objectives": "Define tools with JSON schemas, let the model call them, return results, handle errors",
-   "order": 24
+   "order": 29
   },
   {
    "id": "M5.2",
@@ -266,7 +311,7 @@
    "area": "LLM apps",
    "title": "Agent patterns: workflows vs agents",
    "objectives": "Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer; pick the simplest pattern that works",
-   "order": 25
+   "order": 30
   },
   {
    "id": "M5.3",
@@ -274,8 +319,8 @@
    "module_title": "Agents, tools and MCP",
    "area": "LLM apps",
    "title": "Build an MCP server",
-   "objectives": "Expose a data source or API as an MCP server with tools and resources; connect it to Claude",
-   "order": 26
+   "objectives": "Explain what MCP is (tools, resources, prompts over JSON-RPC); build a server with the official Python SDK; test it with MCP Inspector; connect it to Claude Code or Claude Desktop",
+   "order": 31
   },
   {
    "id": "M5.4",
@@ -284,7 +329,7 @@
    "area": "LLM apps",
    "title": "Guardrails and prompt injection",
    "objectives": "Threat-model an LLM app; defend against prompt injection; validate inputs and outputs; human-in-the-loop for risky actions",
-   "order": 27
+   "order": 32
   },
   {
    "id": "M5.5",
@@ -293,7 +338,34 @@
    "area": "LLM apps",
    "title": "Cost and latency in production",
    "objectives": "Prompt caching, batching, streaming, model routing; set a cost budget and track it",
-   "order": 28
+   "order": 33
+  },
+  {
+   "id": "M5.6",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Agent skills, and when to use skills vs MCP vs RAG",
+   "objectives": "Explain what an agent skill is and how it loads; write a skill for a repeatable store procedure; decide between a skill, an MCP server and RAG for a given need",
+   "order": 34
+  },
+  {
+   "id": "M5.7",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Reference architectures: harness, gateway and runtime",
+   "objectives": "Place each design decision in one of seven layers; specify a model gateway with routing, fallbacks, caching and quotas; plan per-user identity, durable runs and sandboxes; decide what a customer should centralise",
+   "order": 35
+  },
+  {
+   "id": "M5.8",
+   "module": "M5",
+   "module_title": "Agents, tools and MCP",
+   "area": "LLM apps",
+   "title": "Coding agents in delivery work (Claude Code in action)",
+   "objectives": "Explore an unfamiliar customer codebase quickly with a coding agent; write a short CLAUDE.md; enforce rules with hooks and permission deny rules; use subagents and fresh sessions so the builder never grades itself; run Claude Code headless in CI; define proof per task",
+   "order": 36
   },
   {
    "id": "M6.1",
@@ -302,7 +374,7 @@
    "area": "Cloud & deployment",
    "title": "FastAPI service design",
    "objectives": "Wrap your RAG or tool in a FastAPI service with typed endpoints, validation and health checks",
-   "order": 29
+   "order": 37
   },
   {
    "id": "M6.2",
@@ -311,7 +383,7 @@
    "area": "Cloud & deployment",
    "title": "Docker for a Python service",
    "objectives": "Write a Dockerfile, build and run the image, use multi-stage builds and .dockerignore",
-   "order": 30
+   "order": 38
   },
   {
    "id": "M6.3",
@@ -320,7 +392,7 @@
    "area": "Cloud & deployment",
    "title": "Config and secrets the 12-factor way",
    "objectives": "Env vars, secret managers, separate config per environment; never commit keys",
-   "order": 31
+   "order": 39
   },
   {
    "id": "M6.4",
@@ -328,8 +400,8 @@
    "module_title": "Ship it: cloud and deployment",
    "area": "Cloud & deployment",
    "title": "Deploy to the cloud",
-   "objectives": "Deploy the container to AWS App Runner or Google Cloud Run; custom domain and HTTPS basics",
-   "order": 32
+   "objectives": "Deploy the container to Google Cloud Run (or Amazon ECS Express Mode on AWS); HTTPS, health checks, secrets",
+   "order": 40
   },
   {
    "id": "M6.5",
@@ -338,7 +410,7 @@
    "area": "Cloud & deployment",
    "title": "CI/CD with GitHub Actions",
    "objectives": "Run tests and build the image on every push; deploy on merge to main",
-   "order": 33
+   "order": 41
   },
   {
    "id": "M6.6",
@@ -347,7 +419,7 @@
    "area": "Cloud & deployment",
    "title": "Monitoring, logs and LLM tracing",
    "objectives": "Structured logs, metrics, alerts; trace LLM calls with inputs, outputs, latency and cost",
-   "order": 34
+   "order": 42
   },
   {
    "id": "M6.7",
@@ -356,7 +428,7 @@
    "area": "Cloud & deployment",
    "title": "Kubernetes basics for FDEs",
    "objectives": "Pods, deployments, services, config maps; read a customer Helm chart and know what to ask",
-   "order": 35
+   "order": 43
   },
   {
    "id": "M7.1",
@@ -365,7 +437,7 @@
    "area": "Security & governance",
    "title": "Authentication and authorization basics",
    "objectives": "Sessions vs tokens, OAuth2 and OIDC flows, scopes and roles; protect your API",
-   "order": 36
+   "order": 44
   },
   {
    "id": "M7.2",
@@ -374,7 +446,7 @@
    "area": "Security & governance",
    "title": "SSO and SAML in the enterprise",
    "objectives": "How SAML and OIDC SSO work with Okta or Entra ID; what IT will ask you",
-   "order": 37
+   "order": 45
   },
   {
    "id": "M7.3",
@@ -383,7 +455,7 @@
    "area": "Security & governance",
    "title": "PII, APPI and data residency",
    "objectives": "Find and mask PII, Japan APPI basics, data residency and retention; design for it",
-   "order": 38
+   "order": 46
   },
   {
    "id": "M7.4",
@@ -392,7 +464,7 @@
    "area": "Security & governance",
    "title": "Passing a security review",
    "objectives": "Answer a security questionnaire, draw a data-flow diagram, explain model vendor terms and logging",
-   "order": 39
+   "order": 47
   },
   {
    "id": "M7.5",
@@ -401,7 +473,7 @@
    "area": "Security & governance",
    "title": "Access control in RAG",
    "objectives": "Enforce document-level permissions in retrieval so users only see what they are allowed to",
-   "order": 40
+   "order": 48
   },
   {
    "id": "M8.1",
@@ -410,7 +482,7 @@
    "area": "Delivery",
    "title": "Working inside customer infrastructure",
    "objectives": "VPNs, proxies, locked-down laptops, limited access; plan around them and ask early",
-   "order": 41
+   "order": 49
   },
   {
    "id": "M8.2",
@@ -419,7 +491,7 @@
    "area": "Delivery",
    "title": "Legacy integration patterns",
    "objectives": "CSV drops, SFTP, database replicas, old SOAP APIs, RPA; pick the least fragile option",
-   "order": 42
+   "order": 50
   },
   {
    "id": "M8.3",
@@ -428,7 +500,7 @@
    "area": "Delivery",
    "title": "Incidents and postmortems",
    "objectives": "Triage, communicate, fix, write a blameless postmortem with action items",
-   "order": 43
+   "order": 51
   },
   {
    "id": "M8.4",
@@ -437,7 +509,7 @@
    "area": "Delivery",
    "title": "Documentation and handover",
    "objectives": "Runbooks, READMEs, architecture notes and a handover plan the customer team can own",
-   "order": 44
+   "order": 52
   },
   {
    "id": "M8.5",
@@ -446,7 +518,7 @@
    "area": "Delivery",
    "title": "Demos that land, and failed demos",
    "objectives": "Structure a demo around the customer problem; recover when a demo breaks live",
-   "order": 45
+   "order": 53
   },
   {
    "id": "M8.6",
@@ -455,7 +527,34 @@
    "area": "Delivery",
    "title": "Capstone: deploy an AI assistant for a mock customer",
    "objectives": "Combine everything: discovery brief, RAG with evals, API in Docker on the cloud, SSO plan, runbook and demo",
-   "order": 46
+   "order": 54
+  },
+  {
+   "id": "M8.7",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Driving enterprise adoption and change management",
+   "objectives": "Explain why licences are not adoption; pick one painful workflow and record a baseline; recruit a sponsor and champions; run a two-week pilot with training and usage analytics; embed the tool in daily rituals; address labour concerns openly",
+   "order": 55
+  },
+  {
+   "id": "M8.8",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Customer communication and commercial basics",
+   "objectives": "Write a one-screen executive status update; set and manage expectations with measured numbers; push back on scope with clear trade-offs; use escalation paths; feed field insights back to product; read a SOW and connect a pilot to an expansion; compare seat, usage and outcome-based pricing",
+   "order": 56
+  },
+  {
+   "id": "M8.9",
+   "module": "M8",
+   "module_title": "Delivery in customer environments",
+   "area": "Delivery",
+   "title": "Field signals: what practitioners are talking about",
+   "objectives": "Summarise the ten trends and top practitioner topics of late 2026; grade a claim as company case, measured experiment, vendor marketing or opinion; spot sponsored and single-source claims; turn a trend into a bounded trial with a baseline, budget and stop rule",
+   "order": 57
   }
  ]
 }

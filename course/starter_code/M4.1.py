@@ -4,10 +4,10 @@ import tiktoken
 from openai import OpenAI
 
 client = OpenAI()  # reads OPENAI_API_KEY
-MODEL = os.getenv("LLM_MODEL", "gpt-5-mini")  # any chat model your account has
+MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")  # any current chat model your account has; check the deprecations page
 # Practice prices in USD per 1M tokens. Replace with the real numbers from your provider's pricing page.
-PRICE_IN_PER_M = float(os.getenv("PRICE_IN_PER_M", "0.25"))
-PRICE_OUT_PER_M = float(os.getenv("PRICE_OUT_PER_M", "2.00"))
+PRICE_IN_PER_M = float(os.getenv("PRICE_IN_PER_M", "0.10"))
+PRICE_OUT_PER_M = float(os.getenv("PRICE_OUT_PER_M", "0.50"))
 
 system_msg = "You help mobile carrier retail staff. Answer in 3 short bullets."
 passages = [
@@ -26,7 +26,7 @@ enc = tiktoken.get_encoding("o200k_base")
 print("Estimated prompt tokens:", sum(len(enc.encode(m["content"])) for m in messages))
 
 kwargs = {"model": MODEL, "messages": messages, "max_completion_tokens": int(os.getenv("MAX_OUT", "800"))}
-if os.getenv("TEMPERATURE"):  # reasoning models such as gpt-5-mini only accept the default temperature
+if os.getenv("TEMPERATURE"):  # some reasoning models only accept the default temperature; check the model page
     kwargs["temperature"] = float(os.environ["TEMPERATURE"])
 resp = client.chat.completions.create(**kwargs)
 

@@ -224,10 +224,30 @@ details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin
 @media(max-width:1100px){.mtabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.ltabs{overflow-x:auto;flex-wrap:nowrap}.ltabs button{flex:none;font-size:14px;padding:9px 10px}.mtabs{grid-template-columns:1fr}}
 @media(max-width:800px){.rbar{grid-template-columns:1fr 1fr}.rbar input{grid-column:1/-1}.rhero{grid-template-columns:1fr 1fr}}
+
+/* architect track */
+.track{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0a1230;border-radius:14px;padding:4px}
+.track button{border:0;background:none;color:#aab4dc;font:800 15px Inter,sans-serif;padding:10px 6px;border-radius:10px;cursor:pointer;display:flex;gap:6px;justify-content:center;align-items:center}
+.track button.on{background:#fff;color:#101a3f;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+body.arch aside{background:#0b2a2f}body.arch .stat{background:#12403f}body.arch .track{background:#061c1f}
+body.arch .logo{background:linear-gradient(135deg,#0d9488,#0891b2)}
+body.arch nav button.on{background:linear-gradient(135deg,#0d9488,#0891b2);box-shadow:0 4px 14px rgba(13,148,136,.45)}
+body.arch nav button:hover{background:#14504d}
+.ahero{border-radius:22px;padding:30px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 40%),linear-gradient(135deg,#115e59,#0e7490 60%,#0369a1);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.ahero h1{color:#fff;margin:10px 0 6px}.ahero .lead{color:#e0f7f5}.ahero .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.ahero input{width:auto;padding:6px 10px;font-size:15px;border-radius:10px}
+.dgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:16px}
+.dcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--r);padding:20px 22px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(13,20,51,.06)}
+.dcard:hover{box-shadow:0 0 0 2px var(--c)}.dcard h3{font-size:20px;margin:10px 0 6px}
+.dtop{display:flex;justify-content:space-between;align-items:center}.dtop .di{font-size:26px}.dtop b{font-size:15px;color:color-mix(in srgb,var(--c) 75%,#000)}
+.flash{min-height:240px;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:700;cursor:pointer;border-top:6px solid #0d9488;padding:30px}
+.flash.back{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);font-size:19px;font-weight:600}
+body.arch button.btn{background:linear-gradient(135deg,#0d9488,#0891b2);box-shadow:0 4px 12px rgba(13,148,136,.35)}body.arch button.btn.ghost{background:#fff;color:#0f766e;border-color:#99e0d6;box-shadow:none}body.arch .opt .k{background:#e0f7f4;color:#0f766e}body.arch .t-quiz{border-top-color:#0d9488}
+.cheat{columns:2 380px;column-gap:16px}.cheat .card{break-inside:avoid;margin:0 0 16px;border-top:6px solid #0d9488}
 </style>
 </head>
 <body>
-<div class="shell"><aside><div class="brand"><span class="logo">🧭</span><div>FDE Academy<small id="upd">Loading…</small></div></div><nav id="nav"></nav><div class="stats" id="kpis"></div></aside>
+<div class="shell"><aside><div class="brand"><span class="logo" id="logo">🧭</span><div><span id="bname">FDE Academy</span><small id="upd">Loading…</small></div></div><div class="track" id="track"></div><nav id="nav"></nav><div class="stats" id="kpis"></div></aside>
 <main id="main"><div class="empty">Loading…</div></main></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -290,6 +310,7 @@ const ring = (p, label, color, track) => {
 };
 
 function renderKpis() {
+  if (S.track === 'arch') return aKpis();
   const p = S.prog || {};
   const st = p.streak || {}, q = (p.quiz || {});
   const due = ((S.fdc || {}).today || {}).due_count;
@@ -303,7 +324,11 @@ function renderKpis() {
 }
 
 function nav() {
-  $('nav').innerHTML = TABS.map(([k, l]) => { const ic = l.split(' ')[0], tx = l.slice(ic.length + 1);
+  const ar = S.track === 'arch';
+  document.body.classList.toggle('arch', ar);
+  $('track').innerHTML = '<button data-track="fde" class="' + (ar ? '' : 'on') + '">🧭 FDE</button><button data-track="arch" class="' + (ar ? 'on' : '') + '">🏛️ Architect</button>';
+  $('bname').textContent = ar ? 'Architect Prep' : 'FDE Academy'; $('logo').textContent = ar ? '🏛️' : '🧭';
+  $('nav').innerHTML = (ar ? A_TABS : TABS).map(([k, l]) => { const ic = l.split(' ')[0], tx = l.slice(ic.length + 1);
     return '<button data-tab="' + k + '" class="' + (S.tab === k ? 'on' : '') + '"><span class="ic">' + ic + '</span>' + esc(tx) + '</button>'; }).join('');
 }
 
@@ -727,8 +752,178 @@ function vArchive() {
       + '<b>Quiz</b><ul class="b">' + (a.quiz || []).map((x) => '<li>' + esc(x.question) + ' <b>' + esc((x.options || [])[x.answer]) + '</b></li>').join('') + '</ul></details>').join('');
 }
 
+// ---------- Architect track (Claude Certified Architect, Professional)
+const A_TABS = [['a-home', '🏠 Overview'], ['a-plan', '🗓️ Study plan'], ['a-dom', '📘 Domains'], ['a-prac', '📝 Practice exam'], ['a-flash', '🃏 Flashcards'], ['a-mist', '🔁 Mistakes'], ['a-cheat', '📌 Cheat sheet'], ['a-src', '🔗 Sources']];
+const A_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#b45309'];
+const A_STEPS = [1, 3, 7, 21];
+const aD = () => (S.arch || {}).domains || [];
+const aQ = () => (S.arch || {}).questions || [];
+const aCol = (d, i) => d.color || A_COLORS[i % A_COLORS.length];
+const aDom = (id) => aD().find((d) => d.id === id) || {};
+const aDone = () => store.get('a_done', {});
+const aAns = () => store.get('a_ans', {});
+const aMist = () => store.get('a_mist', {});
+const aToday = () => new Date().toISOString().slice(0, 10);
+const aAddDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const aTopics = () => aD().flatMap((d) => (d.topics || []).map((t) => Object.assign({ dom: d.id }, t)));
+const aEmpty = (what) => '<div class="empty">📥 No ' + what + ' yet. Share the exam material in chat and it will be organized here.</div>';
+function aDays() { const d = store.get('a_date', (S.arch.exam || {}).date || ''); if (!d) return null; return Math.ceil((new Date(d) - new Date(aToday())) / 864e5); }
+function aStats() {
+  const a = aAns(), ids = Object.keys(a), ok = ids.filter((k) => a[k].correct).length;
+  const m = aMist(), due = Object.keys(m).filter((k) => m[k].due <= aToday()).length;
+  const T = aTopics(), dn = aDone();
+  return { answered: ids.length, acc: ids.length ? Math.round(ok * 100 / ids.length) : null, due, topics: T.length, done: T.filter((t) => dn[t.id]).length };
+}
+function aKpis() {
+  const s = aStats(), d = aDays();
+  $('kpis').innerHTML = [
+    ['📘 ' + s.done + '/' + s.topics, 'topics done'],
+    ['🎯 ' + pct(s.acc), 'practice accuracy'],
+    ['🔁 ' + s.due, 'mistakes due'],
+    ['⏳ ' + (d == null ? '–' : d), 'days to exam']
+  ].map(([b, x]) => '<div class="stat"><b>' + esc(b) + '</b><span>' + esc(x) + '</span></div>').join('');
+}
+function aView() {
+  return ({ 'a-home': aHome, 'a-plan': aPlan, 'a-dom': aDomains, 'a-prac': aPractice, 'a-flash': aFlash, 'a-mist': aMistakes, 'a-cheat': aCheat, 'a-src': aSources }[S.tab] || aHome)();
+}
+function aDomStats(d) {
+  const ts = d.topics || [], dn = aDone(), a = aAns(), qs = aQ().filter((q) => q.domain === d.id);
+  const ans = qs.filter((q) => a[q.qid]), ok = ans.filter((q) => a[q.qid].correct).length;
+  return { done: ts.filter((t) => dn[t.id]).length, n: ts.length, acc: ans.length ? Math.round(ok * 100 / ans.length) : null, q: qs.length };
+}
+function aHome() {
+  const e = (S.arch || {}).exam || {}, s = aStats(), d = aDays();
+  const ready = s.topics ? Math.round((s.done / s.topics) * 50 + (s.acc || 0) / 2) : 0;
+  const facts = [['🕒', e.duration], ['❓', e.questions], ['✅', e.passing], ['💻', e.format], ['💴', e.cost]].filter((x) => x[1]);
+  const weak = aD().map((x, i) => Object.assign({ i }, x, aDomStats(x))).filter((x) => x.acc != null).sort((a, b) => a.acc - b.acc)[0];
+  return '<div class="ahero"><div><span class="nx" style="background:var(--gold);color:#2b2000;border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px">🏛️ Exam prep</span>'
+    + '<h1>' + esc(e.name || 'Claude Certified Architect, Professional') + '</h1>'
+    + '<p class="lead">' + (d == null ? 'Set your exam date to get a countdown and a paced plan.' : d >= 0 ? '<b>' + d + ' days</b> to exam day.' : 'Exam date has passed.') + '</p>'
+    + '<div class="pills">' + facts.map((f) => '<span class="pill">' + f[0] + ' ' + esc(f[1]) + '</span>').join('')
+    + '<span class="pill">📅 <input type="date" id="aDate" value="' + esc(store.get('a_date', e.date || '')) + '"></span></div></div>'
+    + ring(ready, 'readiness', '#ffc93c') + '</div>'
+    + (e.notes && e.notes.length ? '<h2>📋 About the exam</h2><div class="card">' + list(e.notes) + '</div>' : '')
+    + '<h2>🎯 Next step</h2><div class="card">' + aNext(s, weak) + '</div>'
+    + '<h2>📘 Domains</h2>' + (aD().length ? aDomGrid() : aEmpty('domains'));
+}
+function aNext(s, weak) {
+  if (!aD().length) return '<b>Share the exam guide and study material.</b> Domains, topics, practice questions and flashcards will appear here.';
+  if (s.due) return '<b>' + s.due + ' mistakes due today.</b> <button class="btn sm" data-tab="a-mist">Review now</button>';
+  const t = aTopics().find((x) => !aDone()[x.id]);
+  if (t) return '<b>Study:</b> ' + esc(t.title) + ' <span class="muted">(' + esc(aDom(t.dom).name) + ')</span> <button class="btn sm" data-atopic="' + esc(t.id) + '">Open</button>';
+  if (weak) return '<b>Weakest domain:</b> ' + esc(weak.name) + ' (' + weak.acc + '%). <button class="btn sm" data-aset="' + esc(weak.id) + '">Practice it</button>';
+  return '<b>All topics done.</b> Run a full mock exam. <button class="btn sm" data-aset="all">Start</button>';
+}
+function aDomGrid() {
+  return '<div class="dgrid">' + aD().map((d, i) => { const st = aDomStats(d);
+    return '<button class="dcard" style="--c:' + aCol(d, i) + '" data-adom="' + esc(d.id) + '"><div class="dtop"><span class="di">' + esc(d.icon || '📘') + '</span><b>' + esc(d.weight || '') + '</b></div>'
+      + '<h3>' + esc(d.name) + '</h3><div class="bar"><i style="width:' + (st.n ? st.done * 100 / st.n : 0) + '%;background:' + aCol(d, i) + '"></i></div>'
+      + '<p class="muted">' + st.done + '/' + st.n + ' topics · ' + st.q + ' questions · accuracy ' + pct(st.acc) + '</p></button>'; }).join('') + '</div>';
+}
+function aPlan() {
+  const p = (S.arch || {}).plan || [];
+  if (!p.length) return '<h2>🗓️ Study plan</h2>' + aEmpty('study plan');
+  const ck = store.get('a_plan', {});
+  return '<h2>🗓️ Study plan</h2>' + p.map((w, wi) => '<div class="card" style="border-top:6px solid ' + A_COLORS[wi % 8] + '"><h3>' + esc(w.week) + ': ' + esc(w.focus) + '</h3>'
+    + (w.tasks || []).map((t, ti) => '<label class="check"><input type="checkbox" data-aplan="' + wi + '_' + ti + '" ' + (ck[wi + '_' + ti] ? 'checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>').join('');
+}
+function aDomains() {
+  if (S.atopic) return aTopicView();
+  if (!S.adom) return '<h2>📘 Domains</h2>' + (aD().length ? aDomGrid() : aEmpty('domains'));
+  const i = aD().findIndex((d) => d.id === S.adom), d = aD()[i] || {}, c = aCol(d, i), dn = aDone();
+  return '<button class="btn ghost sm" data-aback="dom">← All domains</button>'
+    + '<div class="lbanner" style="--c:' + c + ';margin-top:14px"><div class="eyebrow">' + esc(d.icon || '📘') + ' Domain ' + (i + 1) + (d.weight ? ' · ' + esc(d.weight) : '') + '</div><h1>' + esc(d.name) + '</h1>' + (d.summary ? '<p class="lead">' + esc(d.summary) + '</p>' : '') + '</div>'
+    + '<div class="mod" style="--c:' + c + '"><ol class="path">' + (d.topics || []).map((t, k) => '<li class="' + (dn[t.id] ? 'd' : '') + '"><span class="node">' + (dn[t.id] ? '✓' : k + 1) + '</span><a href="#" class="t" data-atopic="' + esc(t.id) + '">' + esc(t.title) + '</a><span class="m">' + (dn[t.id] ? 'Done' : '') + '</span></li>').join('') + '</ol></div>'
+    + '<div class="row"><button class="btn" data-aset="' + esc(d.id) + '">📝 Practice this domain</button></div>';
+}
+function aTopicView() {
+  const t = aTopics().find((x) => x.id === S.atopic) || {}, i = aD().findIndex((d) => d.id === t.dom), c = aCol(aD()[i] || {}, i), done = aDone()[t.id];
+  const sec = (ic, h, body, cls) => body ? '<div class="card ' + (cls || '') + '"><h3>' + ic + ' ' + h + '</h3>' + body + '</div>' : '';
+  return '<button class="btn ghost sm" data-aback="topic">← ' + esc(aDom(t.dom).name || 'Back') + '</button>'
+    + '<div class="lbanner" style="--c:' + c + ';margin-top:14px"><div class="eyebrow">' + esc(aDom(t.dom).name) + '</div><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p class="lead">' + esc(t.summary) + '</p>' : '') + '</div>'
+    + '<div style="--c:' + c + ';margin-top:16px">'
+    + sec('💡', 'Key points', t.points && t.points.length ? list(t.points) : '')
+    + sec('🔑', 'Key terms', t.key_terms && t.key_terms.length ? '<div class="terms">' + t.key_terms.map((k) => '<div class="term"><b>' + esc(k.term) + '</b>' + esc(k.def) + '</div>').join('') + '</div>' : '')
+    + sec('🧩', 'Exam scenario', t.scenario ? '<p>' + esc(t.scenario) + '</p>' : '', 't-think')
+    + sec('⚠️', 'Common traps', t.pitfalls && t.pitfalls.length ? list(t.pitfalls) : '', 't-why')
+    + '</div><div class="row"><button class="btn" data-adone="' + esc(t.id) + '">' + (done ? '✓ Done (undo)' : 'Mark as done') + '</button><button class="btn ghost" data-aset="' + esc(t.dom) + '">📝 Practice domain</button></div>';
+}
+function aQCard(q, n) {
+  const a = (S.apr || {}).ans || {}, r = a[q.qid];
+  return '<div class="card t-quiz"><div class="eyebrow">Q' + n + ' · ' + esc(aDom(q.domain).name || '') + '</div><h3>' + esc(q.question) + '</h3>'
+    + q.options.map((o, k) => '<button class="opt ' + (r ? (k === q.answer ? 'ok' : k === r.pick ? 'bad' : '') : '') + '" data-aq="' + esc(q.qid) + '" data-k="' + k + '" ' + (r ? 'disabled' : '') + '><span class="k">' + 'ABCDEFG'[k] + '</span><span>' + esc(o) + '</span></button>').join('')
+    + (r ? '<div class="fb ' + (r.correct ? 'ok' : 'bad') + '"><b>' + (r.correct ? 'Correct.' : 'Not quite.') + '</b> ' + esc(q.explanation || '') + '</div>' : '') + '</div>';
+}
+function aPractice() {
+  if (!aQ().length) return '<h2>📝 Practice exam</h2>' + aEmpty('practice questions');
+  const pick = '<div class="row"><select id="aSet" style="width:auto">' + [['all', 'Full mock (all domains)']].concat(aD().map((d) => [d.id, d.name])).map(([v, l]) => '<option value="' + esc(v) + '" ' + ((S.apr || {}).set === v ? 'selected' : '') + '>' + esc(l) + '</option>').join('') + '</select><button class="btn" data-aset="sel">Start new set</button></div>';
+  if (!S.apr) return '<h2>📝 Practice exam</h2><div class="card"><p>Pick a domain or run a full mock. Wrong answers go to 🔁 Mistakes and come back after 1, 3, 7 and 21 days.</p>' + pick + '</div>';
+  const Q = S.apr.ids.map((id) => aQ().find((q) => q.qid === id)).filter(Boolean), a = S.apr.ans, n = Object.keys(a).length, ok = Object.values(a).filter((x) => x.correct).length;
+  return '<h2>📝 ' + esc(S.apr.set === 'all' ? 'Full mock' : aDom(S.apr.set).name) + '</h2><div class="card"><span class="score">' + ok + '/' + n + '</span> <span class="muted">answered of ' + Q.length + '</span>' + pick + '</div>'
+    + Q.map((q, i) => aQCard(q, i + 1)).join('');
+}
+function aMistakes() {
+  const m = aMist(), due = aQ().filter((q) => m[q.qid] && m[q.qid].due <= aToday()), later = Object.keys(m).length - due.length;
+  if (!due.length) return '<h2>🔁 Mistakes</h2><div class="card"><b>Nothing due today.</b> ' + (later ? later + ' scheduled for later.' : 'Wrong practice answers will show up here.') + '</div>';
+  S.apr = S.apr && S.apr.set === 'mist' ? S.apr : { set: 'mist', ids: due.map((q) => q.qid), ans: {} };
+  return '<h2>🔁 Mistakes due today (' + due.length + ')</h2>' + due.map((q, i) => aQCard(q, i + 1)).join('');
+}
+function aFlash() {
+  const F = (S.arch || {}).flashcards || [];
+  if (!F.length) return '<h2>🃏 Flashcards</h2>' + aEmpty('flashcards');
+  const known = store.get('a_known', {}), deck = F.map((f, i) => i).filter((i) => !known[i]);
+  if (!deck.length) return '<h2>🃏 Flashcards</h2><div class="card"><b>All ' + F.length + ' cards known.</b> <button class="btn sm" data-aflash="reset">Start over</button></div>';
+  S.af = S.af == null || !deck.includes(S.af) ? deck[0] : S.af;
+  const f = F[S.af];
+  return '<h2>🃏 Flashcards</h2><p class="muted">' + deck.length + ' left of ' + F.length + ' · ' + esc(aDom(f.domain).name || '') + '</p>'
+    + '<div class="card flash ' + (S.aflip ? 'back' : '') + '" data-aflash="flip">' + esc(S.aflip ? f.back : f.front) + '</div>'
+    + '<div class="row"><button class="btn ghost" data-aflash="again">Again</button><button class="btn" data-aflash="know">Got it</button></div>';
+}
+function aCheat() {
+  const C = (S.arch || {}).cheatsheet || [];
+  return '<h2>📌 Cheat sheet</h2>' + (C.length ? '<div class="cheat">' + C.map((c) => '<div class="card"><h3>' + esc(c.title) + '</h3>' + list(c.points) + '</div>').join('') + '</div>' : aEmpty('cheat sheet'));
+}
+function aSources() {
+  const R = (S.arch || {}).sources || [];
+  return '<h2>🔗 Sources</h2>' + (R.length ? '<div class="card"><ul class="srclist">' + R.map((r) => '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a><span>' + esc(r.note || '') + '</span></li>').join('') + '</ul></div>' : aEmpty('sources'));
+}
+function aGo(tab) { S.tab = tab; location.hash = tab; render(); window.scrollTo(0, 0); }
+function aClick(b) {
+  const d = b.dataset;
+  if (d.tab) { S.adom = null; S.atopic = null; if (d.tab !== 'a-prac') S.apr = null; aGo(d.tab); return true; }
+  if (d.adom) { S.adom = d.adom; S.atopic = null; aGo('a-dom'); return true; }
+  if (d.atopic) { S.atopic = d.atopic; S.adom = (aTopics().find((t) => t.id === d.atopic) || {}).dom; aGo('a-dom'); return true; }
+  if (d.aback) { if (d.aback === 'topic') S.atopic = null; else S.adom = null; render(); window.scrollTo(0, 0); return true; }
+  if (d.adone) { const v = aDone(); v[d.adone] = !v[d.adone]; store.set('a_done', v); render(); return true; }
+  if (d.aset) { const set = d.aset === 'sel' ? ($('aSet') || {}).value || 'all' : d.aset;
+    let ids = aQ().filter((q) => set === 'all' || q.domain === set).map((q) => q.qid).sort(() => Math.random() - 0.5);
+    if (set === 'all') ids = ids.slice(0, ((S.arch.exam || {}).mock_size) || 60);
+    S.apr = { set, ids, ans: {} }; S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
+  if (d.aq) { const q = aQ().find((x) => x.qid === d.aq); if (!q || !S.apr || S.apr.ans[q.qid]) return true;
+    const ok = +d.k === q.answer; S.apr.ans[q.qid] = { pick: +d.k, correct: ok };
+    const A = aAns(); A[q.qid] = { correct: ok, at: aToday() }; store.set('a_ans', A);
+    const M = aMist(), cur = M[q.qid];
+    if (!ok) M[q.qid] = { step: 0, due: aAddDays(1) };
+    else if (cur) { const st = cur.step + 1; if (st >= A_STEPS.length) delete M[q.qid]; else M[q.qid] = { step: st, due: aAddDays(A_STEPS[st]) }; }
+    store.set('a_mist', M); render(); return true; }
+  if (d.aflash) { const k = store.get('a_known', {});
+    if (d.aflash === 'flip') S.aflip = !S.aflip;
+    else if (d.aflash === 'know') { k[S.af] = 1; store.set('a_known', k); S.aflip = false; S.af = null; }
+    else if (d.aflash === 'again') { const F = (S.arch.flashcards || []).map((f, i) => i).filter((i) => !k[i]); S.af = F[(F.indexOf(S.af) + 1) % F.length]; S.aflip = false; }
+    else if (d.aflash === 'reset') { store.set('a_known', {}); S.af = null; }
+    render(); return true; }
+  return false;
+}
+function aChange(e) {
+  if (S.track !== 'arch') return false;
+  if (e.target.id === 'aDate') { store.set('a_date', e.target.value); render(); return true; }
+  if (e.target.dataset.aplan) { const v = store.get('a_plan', {}); v[e.target.dataset.aplan] = e.target.checked; store.set('a_plan', v); return true; }
+  return false;
+}
+
 function render() {
   nav();
+  if (S.track === 'arch') { renderKpis(); try { $('main').innerHTML = aView(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; } return; }
   const v = { insights: vInsights, course: vCourse, refs: vRefs, today: vToday, quiz: vQuiz, skills: vSkills, jobs: vJobs, weekly: vWeekly, reading: vReading, archive: vArchive }[S.tab];
   try { $('main').innerHTML = v(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; }
 }
@@ -747,6 +942,8 @@ document.addEventListener('click', async (e) => {
   if (b && b.tagName === 'A') e.preventDefault();
   if (!b) return;
   const t = (S.fdc || {}).today || {}, w = (S.fdc || {}).weekly || {};
+  if (b.dataset.track) { S.track = b.dataset.track; store.set('track', S.track); S.tab = S.track === 'arch' ? 'a-home' : 'course'; S.lesson = null; location.hash = S.tab; renderKpis(); render(); window.scrollTo(0, 0); return; }
+  if (S.track === 'arch' && aClick(b)) return;
   if (b.dataset.tab) { S.tab = b.dataset.tab; S.lesson = null; location.hash = S.tab; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.q) return answer(+b.dataset.q, +b.dataset.k);
   if (b.dataset.open) { S.tab = 'course'; S.lesson = b.dataset.open; S.ltab = 'think'; S.mod = (S.course.lessons.find((x) => x.id === b.dataset.open) || {}).module; location.hash = 'course'; render(); window.scrollTo(0, 0); return; }
@@ -782,6 +979,7 @@ document.addEventListener('click', async (e) => {
   if (b.id === 'liCopy') { try { await navigator.clipboard.writeText((w.linkedin || {}).draft || ''); toast('Copied'); } catch (err) { toast('Select the text and copy it'); } }
 });
 document.addEventListener('change', async (e) => {
+  if (aChange(e)) return;
   if (e.target.dataset.read) { const r = ((S.prog || {}).reading_list || [])[+e.target.dataset.read]; await send([{ type: 'reading', title: r.title, url: r.url, skill_area: r.skill_area, status: e.target.value }], 'Status saved'); render(); }
   if (e.target.dataset.dg) { S.dg = +e.target.value; render(); }
   if (e.target.dataset.rf) { S.rq[e.target.dataset.rf] = e.target.value; S.rq.n = 100; render(); }
@@ -799,13 +997,15 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'rfQ') { S.rq.q = e.target.value; S.rq.n = 100; const pos = e.target.selectionStart; render(); const el = $('rfQ'); el.focus(); el.setSelectionRange(pos, pos); }
   if (e.target.id === 'arcQ') { store.set('arc_q', e.target.value); const pos = e.target.selectionStart; render(); const el = $('arcQ'); el.focus(); el.setSelectionRange(pos, pos); }
 });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(([k]) => k === h) && h !== S.tab) { S.tab = h; S.lesson = null; render(); } });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (A_TABS.some(([k]) => k === h) && h !== S.tab) { S.track = 'arch'; S.tab = h; render(); return; } if (TABS.some(([k]) => k === h) && h !== S.tab) { S.tab = h; S.lesson = null; render(); } });
 
 (async () => {
   const h = location.hash.slice(1);
-  if (TABS.some(([k]) => k === h)) S.tab = h;
+  S.track = store.get('track', 'fde');
+  if (TABS.some(([k]) => k === h)) { S.tab = h; S.track = 'fde'; } else if (A_TABS.some(([k]) => k === h)) { S.tab = h; S.track = 'arch'; } else if (S.track === 'arch') S.tab = 'a-home';
   nav();
-  const [fdc, prog, course, refs] = await Promise.all([getJson('fdc.json'), getJson('progress.json'), getJson('course.json'), getJson('references.json')]);
+  const [fdc, prog, course, refs, arch] = await Promise.all([getJson('fdc.json'), getJson('progress.json'), getJson('course.json'), getJson('references.json'), getJson('architect.json')]);
+  S.arch = arch || {};
   S.refs = refs || { items: [], sources: [] };
   (S.refs.items || []).forEach((x) => { x.title = String(x.title || '').replace(/\s*\u2014\s*/g, ': '); });
   S.fdc = fdc || {}; S.prog = prog || {}; S.course = course;

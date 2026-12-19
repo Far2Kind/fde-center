@@ -259,6 +259,10 @@ div.opt{cursor:default}
 .dcard .row .btn{min-height:40px}
 @media(max-width:700px){.drow{grid-template-columns:1fr 60px}.drow .bar{grid-column:1/-1;order:3}.exbar{gap:10px}}
 .dgrid.m3{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.stepbar{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin:0 0 14px;font-size:17px}
+.verdict{margin-top:16px;border-radius:14px;padding:14px 18px;font-size:19px;font-weight:800}.verdict.ok{background:var(--okS);color:#0b4f30}.verdict.bad{background:var(--badS);color:#7d1d22}
+.dtab{width:100%;border-collapse:collapse;font-size:16px}.dtab th{background:#f0fdfa;color:#134e4a;font-size:14px;text-transform:uppercase;letter-spacing:.03em;padding:12px 16px}.dtab td{padding:12px 16px;border-top:1px solid #e6eaf3}.dtab tr.tot td{font-weight:800;background:#f8fafc}
+body.arch .stepbar .bar i{background:linear-gradient(90deg,#0d9488,#0891b2)}
 .cheat{columns:2 380px;column-gap:16px}.cheat .card{break-inside:avoid;margin:0 0 16px;border-top:6px solid #0d9488}
 </style>
 </head>
@@ -769,7 +773,7 @@ function vArchive() {
 }
 
 // ---------- Architect track (Claude Certified Architect, Professional)
-const A_TABS = [['a-home', '🏠 Overview'], ['a-plan', '🗓️ Study plan'], ['a-dom', '📘 Domains'], ['a-prac', '📝 Mock exams'], ['a-flash', '🃏 Flashcards'], ['a-mist', '🔁 Mistakes'], ['a-cheat', '📌 Cheat sheet'], ['a-day', '✅ Exam day'], ['a-src', '🔗 Sources']];
+const A_TABS = [['a-home', '🏠 Overview'], ['a-plan', '🗓️ Study plan'], ['a-dom', '📘 Domains'], ['a-prac', '📝 Mock exams'], ['a-flash', '🃏 Flashcards'], ['a-mist', '🔁 Mistakes'], ['a-bank', '🗃️ Question bank'], ['a-cheat', '📌 Cheat sheet'], ['a-day', '✅ Exam day'], ['a-src', '🔗 Sources']];
 const A_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#b45309'];
 const A_STEPS = [1, 3, 7, 21];
 const aD = () => (S.arch || {}).domains || [];
@@ -794,6 +798,7 @@ const aScale = (p) => Math.round(p <= 72 ? 100 + p / 72 * 620 : 720 + (p - 72) /
 function aDays() { const d = store.get('a_date', (S.arch.exam || {}).date || ''); if (!d) return null; return Math.ceil((new Date(d) - new Date(aToday())) / 864e5); }
 function aRecord(q, pick) {
   const ok = aIsRight(q, pick), A = aAns(); A[q.qid] = { correct: ok, at: aToday() }; store.set('a_ans', A);
+  const QS = store.get('a_qstat', {}), s0 = QS[q.qid] || { n: 0, ok: 0 }; QS[q.qid] = { n: s0.n + 1, ok: s0.ok + (ok ? 1 : 0), last: aToday() }; store.set('a_qstat', QS);
   const M = aMist(), cur = M[q.qid];
   if (!ok) M[q.qid] = { step: 0, due: aAddDays(1) };
   else if (cur) { const st = cur.step + 1; if (st >= A_STEPS.length) delete M[q.qid]; else M[q.qid] = { step: st, due: aAddDays(A_STEPS[st]) }; }
@@ -815,8 +820,8 @@ function aKpis() {
   ].map(([b, x]) => '<div class="stat"><b>' + esc(b) + '</b><span>' + esc(x) + '</span></div>').join('');
 }
 function aView() {
-  if (S.tab === 'a-prac' && aExam()) return aExamView();
-  return ({ 'a-home': aHome, 'a-plan': aPlan, 'a-dom': aDomains, 'a-prac': aPractice, 'a-flash': aFlash, 'a-mist': aMistakes, 'a-cheat': aCheat, 'a-day': aDay, 'a-src': aSources }[S.tab] || aHome)();
+  if (S.tab === 'a-prac' && S.apast == null && !S.apr && aExam()) return aExamView();
+  return ({ 'a-home': aHome, 'a-plan': aPlan, 'a-dom': aDomains, 'a-prac': aPractice, 'a-flash': aFlash, 'a-mist': aMistakes, 'a-bank': aBank, 'a-cheat': aCheat, 'a-day': aDay, 'a-src': aSources }[S.tab] || aHome)();
 }
 function aDomStats(d) {
   const ts = d.topics || [], dn = aDone(), a = aAns(), qs = aQ().filter((q) => q.domain === d.id);
@@ -840,7 +845,8 @@ function aHome() {
     + '<h2>🎯 Next step</h2><div class="card">' + aNext(s) + '</div>'
     + '<h2>🏁 Mock exams</h2>' + aMockCards() + aHistChart()
     + (e.notes && e.notes.length ? '<h2>📋 About the exam</h2><div class="card">' + list(e.notes) + '</div>' : '')
-    + '<h2>📘 Domains</h2>' + aDomGrid();
+    + '<h2>📘 Domains</h2>' + aDomGrid()
+    + '<h2>💾 Backup</h2><div class="card"><p>Your progress lives in this browser only. Download a backup now and then, and load it on another device or after clearing the browser.</p><div class="row"><button class="btn" data-aexp="1">⬇️ Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Load backup<input type="file" id="aImp" accept=".json" style="display:none"></label></div></div>';
 }
 function aNext(s) {
   if (s.due) return '<b>' + s.due + ' mistakes due today.</b> <button class="btn sm" data-tab="a-mist">Review now</button>';
@@ -852,11 +858,11 @@ function aNext(s) {
 }
 function aMockCards() {
   const H = aHist();
-  return '<div class="dgrid m3">' + ((S.arch || {}).mocks || []).map((m, i) => {
+  return '<div class="dgrid">' + ((S.arch || {}).mocks || []).map((m, i) => {
     const hs = H.filter((h) => h.mock === m.id), best = hs.reduce((b, h) => Math.max(b, h.scaled), 0), n = aQ().filter((q) => q.mock === m.id).length;
     return '<div class="dcard" style="--c:' + A_COLORS[i + 1] + ';cursor:default"><div class="dtop"><span class="di">📝</span><b>' + n + ' questions · ' + aMin() + ' min</b></div><h3>' + esc(m.name) + '</h3>'
       + '<p class="muted" style="color:var(--ink)">' + (hs.length ? 'Best <b>' + best + '</b> · ' + hs.length + ' attempt' + (hs.length > 1 ? 's' : '') + (best >= 720 ? ' · ✅ pass' : '') : 'Not taken yet') + '</p>'
-      + '<div class="row" style="margin-top:8px"><button class="btn sm" data-exam="' + m.id + '">⏱️ Exam mode</button><button class="btn sm ghost" data-aset="' + m.id + '">Practice mode</button></div></div>'; }).join('') + '</div>';
+      + '<div class="row" style="margin-top:8px">' + (aExam() && !aExam().result && aExam().mock === m.id ? '<button class="btn sm" data-aresume="1">▶️ Resume exam</button>' : '<button class="btn sm" data-exam="' + m.id + '">⏱️ Exam mode</button>') + '<button class="btn sm ghost" data-aset="' + m.id + '">Practice mode</button></div></div>'; }).join('') + '</div>';
 }
 function aHistChart() {
   const H = aHist(); if (!H.length) return '';
@@ -922,16 +928,82 @@ function aPick(st, q, k) {
   if (q.select > 1) { st.sel = st.sel || {}; const s = st.sel[q.qid] || []; st.sel[q.qid] = s.includes(k) ? s.filter((x) => x !== k) : s.length < q.select ? s.concat(k) : s; return; }
   st.ans[q.qid] = { pick: k, correct: aRecord(q, k) };
 }
-function aPractice() {
+function aSetTitle(set) {
   const M = (S.arch || {}).mocks || [];
-  const head = '<h2>📝 Mock exams</h2>' + aMockCards() + aHistChart()
-    + '<h2>🎯 Practice by domain</h2><div class="card"><p>Instant feedback with an explanation for every option. Wrong answers go to 🔁 Mistakes and come back after 1, 3, 7 and 21 days.</p><div class="row"><select id="aSet" style="width:auto">'
-    + aD().map((d) => '<option value="' + esc(d.id) + '">' + esc(d.name) + ' (' + aDomStats(d).q + ')</option>').join('') + '<option value="all">All 210 questions, shuffled</option></select><button class="btn" data-aset="sel">Start</button></div></div>';
-  if (!S.apr || S.apr.set === 'mist') return head;
-  const Q = S.apr.ids.map(aQid).filter(Boolean), a = S.apr.ans, n = Object.keys(a).length, ok = Object.values(a).filter((x) => x.correct).length;
-  const title = M.some((m) => m.id === S.apr.set) ? 'Mock ' + S.apr.set + ' (practice mode)' : S.apr.set === 'all' ? 'All questions' : S.apr.set.startsWith('t') ? (aTopics().find((t) => t.id === S.apr.set) || {}).title : aDom(S.apr.set).name;
-  return '<button class="btn ghost sm" data-aclose="1">← Mock exams</button><h2>📝 ' + esc(title) + '</h2><div class="card"><span class="score">' + ok + '/' + n + '</span> <span class="muted">correct, ' + Q.length + ' questions</span></div>'
-    + Q.map((q, i) => aQCard(q, i + 1, S.apr)).join('');
+  if (M.some((m) => m.id === set)) return 'Mock ' + set + ' (practice mode)';
+  return ({ all: 'All questions', mist: 'Mistakes due today', smart: 'Smart set: your weak spots', bank: 'Question bank selection' })[set]
+    || (set.startsWith('t') ? (aTopics().find((t) => t.id === set) || {}).title : aDom(set).name) || set;
+}
+function aStartSet(set, ids, back) { S.apr = { set, ids, ans: {}, sel: {}, i: 0, back: back || 'a-prac' }; }
+function aStep(st) {
+  const N = st.ids.length, done = Object.keys(st.ans).length, ok = Object.values(st.ans).filter((x) => x.correct).length;
+  if (st.i >= N) return aStepSummary(st);
+  const q = aQid(st.ids[st.i]), r = st.ans[q.qid], sel = st.sel[q.qid] || [], multi = q.select > 1, right = [].concat(q.answer);
+  const t = aTopics().find((x) => x.id === q.topic) || {};
+  return '<button class="btn ghost sm" data-aclose="1">← Back</button><h2>📝 ' + esc(aSetTitle(st.set)) + '</h2>'
+    + '<div class="stepbar"><b>Question ' + (st.i + 1) + ' / ' + N + '</b><div class="bar big"><i style="width:' + (done * 100 / N) + '%"></i></div><b>✅ ' + ok + ' / ' + done + '</b></div>'
+    + '<div class="card t-quiz"><div class="eyebrow">' + esc(q.qid) + ' · ' + esc(aDom(q.domain).name || '') + ' · ' + (multi ? '<b style="color:#b45309">Choose ' + q.select + '</b>' : 'Choose 1') + '</div><h3 class="qstem">' + esc(q.question) + '</h3>'
+    + q.options.map((o, k) => { const cls = r ? (right.includes(k) ? 'ok' : [].concat(r.pick).includes(k) ? 'bad' : '') : (sel.includes(k) ? 'sel' : '');
+      return '<button class="opt ' + cls + '" data-aq="' + esc(q.qid) + '" data-k="' + k + '" ' + (r ? 'disabled' : '') + '><span class="k">' + aLet(k) + '</span><span>' + esc(o) + '</span></button>'; }).join('')
+    + (!r && multi ? '<button class="btn" data-acheck="' + esc(q.qid) + '" ' + (sel.length === q.select ? '' : 'disabled') + '>Check answer</button>' : '')
+    + (r ? '<div class="verdict ' + (r.correct ? 'ok' : 'bad') + '">' + (r.correct ? '✅ Correct' : '❌ Wrong. You chose ' + [].concat(r.pick).map(aLet).join(' + ') + ', the answer is ' + right.map(aLet).join(' + ')) + '</div>'
+      + '<h3 style="margin-top:16px">💡 Why each option is right or wrong</h3>' + aWhy(q, r.pick)
+      + (t.title ? '<p style="margin-top:12px">📘 Topic: <a href="#" data-atopic="' + esc(t.id) + '"><b>' + esc(t.title) + '</b></a>' + (r.correct ? '' : ' · added to 🔁 Mistakes (back tomorrow)') + '</p>' : '') : '')
+    + '<div class="tabnav"><button class="btn ghost" data-astep="-1" ' + (st.i ? '' : 'disabled') + '>← Previous</button>'
+    + (r ? '<button class="btn" data-astep="1">' + (st.i === N - 1 ? 'Finish' : 'Next →') + '</button>' : '<button class="btn ghost" data-astep="1">Skip</button>') + '</div></div>'
+    + '<p class="muted" style="color:var(--ink)">⌨️ Keys: A to D to answer, Enter for next, ← for previous</p>';
+}
+function aStepSummary(st) {
+  const Q = st.ids.map(aQid).filter(Boolean), wrong = Q.filter((q) => st.ans[q.qid] && !st.ans[q.qid].correct), skipped = Q.filter((q) => !st.ans[q.qid]);
+  const ok = Q.length - wrong.length - skipped.length;
+  return '<h2>🏁 ' + esc(aSetTitle(st.set)) + ': done</h2><div class="card"><span class="score">' + ok + ' / ' + Q.length + '</span> correct' + (skipped.length ? ' · ' + skipped.length + ' skipped' : '')
+    + '<div class="row">' + (wrong.length ? '<button class="btn" data-aretry="wrong">Retry the ' + wrong.length + ' wrong</button>' : '') + (skipped.length ? '<button class="btn ghost" data-aretry="skip">Answer skipped</button>' : '') + '<button class="btn ghost" data-aclose="1">Close</button></div></div>'
+    + (wrong.length ? '<h2>❌ Wrong answers</h2>' + wrong.map((q) => '<div class="card t-quiz" style="margin-top:12px"><div class="eyebrow">' + esc(q.qid) + ' · ' + esc(aDom(q.domain).name) + '</div><h3 class="qstem">' + esc(q.question) + '</h3>' + aWhy(q, st.ans[q.qid].pick) + '</div>').join('') : '');
+}
+function aSmartIds(n) {
+  const A = aAns(), M = aMist(), acc = {}; aD().forEach((d) => { const s = aDomStats(d); acc[d.id] = s.acc == null ? 50 : s.acc; });
+  return aQ().map((q) => { const a = A[q.qid], w = M[q.qid] && M[q.qid].due <= aToday() ? 4 : a && !a.correct ? 3 : !a ? 2 : 0.3;
+    return { id: q.qid, s: w * (1 + (100 - acc[q.domain]) / 100) + Math.random() * 0.5 }; }).sort((a, b) => b.s - a.s).slice(0, n).map((x) => x.id);
+}
+function aDomTable() {
+  const M = (S.arch || {}).mocks || [];
+  return '<div class="card" style="padding:0;overflow:hidden"><table class="dtab"><thead><tr><th>Domain</th><th>Weight in exam guide</th>' + M.map((m) => '<th>' + esc(m.name) + '</th>').join('') + '<th>Your accuracy</th></tr></thead><tbody>'
+    + aD().map((d, i) => '<tr><td><b style="color:' + aCol(d, i) + '">D' + (i + 1) + '</b> ' + esc(d.name) + '</td><td>' + esc(d.weight) + '</td>' + M.map((m) => '<td>' + aQ().filter((q) => q.mock === m.id && q.domain === d.id).length + '</td>').join('') + '<td>' + pct(aDomStats(d).acc) + '</td></tr>').join('')
+    + '<tr class="tot"><td>Total</td><td>100%</td>' + M.map((m) => '<td>' + aQ().filter((q) => q.mock === m.id).length + '</td>').join('') + '<td>' + pct(aStats().acc) + '</td></tr></tbody></table></div>';
+}
+function aAttempts() {
+  const H = aHist(); if (!H.length) return '';
+  return '<h2>🗂️ Past attempts</h2><div class="card" style="padding:0;overflow:hidden"><table class="dtab"><thead><tr><th>Date</th><th>Mock</th><th>Score</th><th>Correct</th><th>Time</th><th></th></tr></thead><tbody>'
+    + H.map((h, i) => [h, i]).reverse().map(([h, i]) => '<tr><td>' + esc(h.date) + '</td><td>Mock ' + esc(h.mock) + '</td><td><b style="color:' + (h.scaled >= 720 ? '#15803d' : '#c2410c') + '">' + h.scaled + '</b></td><td>' + (h.ok != null ? h.ok + ' / ' + h.n : h.pct + '%') + '</td><td>' + h.mins + ' min</td><td>' + (h.ids ? '<button class="btn sm ghost" data-apast="' + i + '">Review</button>' : '') + '</td></tr>').join('')
+    + '</tbody></table></div>';
+}
+function aPractice() {
+  if (S.apast != null) { const h = aHist()[S.apast]; if (h && h.ids) return aResult({ mock: h.mock, date: h.date, ids: h.ids, ans: h.ans || {}, flags: h.flags || {}, result: { ok: h.ok, n: h.n, pct: h.pct, scaled: h.scaled, dom: h.dom, mins: h.mins, auto: h.auto } }, true); S.apast = null; }
+  if (S.apr && S.apr.set !== 'mist') return aStep(S.apr);
+  return '<h2>📝 Mock exams</h2><p class="lead" style="margin-top:0">⏱️ <b>Exam mode</b> works like the real test: timed, no feedback until you submit. 🎯 <b>Practice mode</b> shows why each answer is right or wrong before you move on.</p>'
+    + aMockCards() + '<h2>📊 Domains and weights</h2>' + aDomTable() + aHistChart() + aAttempts()
+    + '<h2>🎯 Targeted practice</h2><div class="dgrid m3">'
+    + '<div class="dcard" style="--c:#db2777;cursor:default"><h3>🧠 Smart set</h3><p>20 questions picked from your mistakes, unseen questions and weakest domains.</p><button class="btn sm" data-asmart="20">Start</button></div>'
+    + '<div class="dcard" style="--c:#2563eb;cursor:default"><h3>📘 By domain</h3><select id="aSet">' + aD().map((d) => '<option value="' + esc(d.id) + '">' + esc(d.name) + ' (' + aDomStats(d).q + ')</option>').join('') + '<option value="all">All ' + aQ().length + ' questions</option></select><div class="row"><button class="btn sm" data-aset="sel">Start</button></div></div>'
+    + '<div class="dcard" style="--c:#0d9488;cursor:default"><h3>🗃️ Question bank</h3><p>All ' + aQ().length + ' questions from every mock, with filters and your history.</p><button class="btn sm" data-tab="a-bank">Open</button></div></div>';
+}
+function aBank() {
+  if (S.apr) return aStep(S.apr);
+  const f = S.abf = S.abf || { mock: '', dom: '', st: '', q: '' }, A = aAns(), QS = store.get('a_qstat', {}), M = aMist();
+  const stat = (q) => !A[q.qid] ? 'unseen' : A[q.qid].correct ? 'right' : 'wrong';
+  const L = aQ().filter((q) => (!f.mock || q.mock === f.mock) && (!f.dom || q.domain === f.dom) && (!f.st || (f.st === 'due' ? M[q.qid] : stat(q) === f.st)) && (!f.q || (q.question + ' ' + q.options.join(' ')).toLowerCase().includes(f.q.toLowerCase())));
+  const cnt = { unseen: 0, right: 0, wrong: 0 }; aQ().forEach((q) => cnt[stat(q)]++);
+  const sel = (k, opts) => '<select data-abf="' + k + '">' + opts.map(([v, l]) => '<option value="' + esc(v) + '" ' + (f[k] === v ? 'selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
+  return '<h2>🗃️ Question bank</h2><div class="rhero" style="background:linear-gradient(120deg,#0f766e,#0369a1)"><div><b>' + aQ().length + '</b><span>questions, ' + ((S.arch || {}).mocks || []).length + ' mocks</span></div><div><b>' + cnt.right + '</b><span>last answer right</span></div><div><b>' + cnt.wrong + '</b><span>last answer wrong</span></div><div><b>' + cnt.unseen + '</b><span>not seen yet</span></div></div>'
+    + '<div class="rbar" style="grid-template-columns:2fr 1fr 1.4fr 1fr auto"><input id="abQ" placeholder="🔍 Search questions" value="' + esc(f.q) + '">'
+    + sel('mock', [['', 'All mocks']].concat(((S.arch || {}).mocks || []).map((m) => [m.id, m.name])))
+    + sel('dom', [['', 'All domains']].concat(aD().map((d, i) => [d.id, 'D' + (i + 1) + ' ' + d.name])))
+    + sel('st', [['', 'Any status'], ['unseen', 'Not seen'], ['wrong', 'Last wrong'], ['right', 'Last right'], ['due', 'In mistakes queue']])
+    + '<button class="btn" data-abank="1" ' + (L.length ? '' : 'disabled') + '>Practice ' + L.length + '</button></div>'
+    + '<div class="rtw"><table class="rt"><thead><tr><th style="width:70px">ID</th><th>Question</th><th style="width:130px">Domain</th><th style="width:110px">Status</th><th style="width:90px">Tries</th></tr></thead><tbody>'
+    + L.map((q) => { const s = stat(q), qs = QS[q.qid], i = aD().findIndex((d) => d.id === q.domain);
+      return '<tr style="--c:' + aCol(aD()[i] || {}, i) + '"><td class="d">' + esc(q.qid) + '</td><td class="tt"><a href="#" data-aone="' + esc(q.qid) + '">' + esc(q.question.length > 150 ? q.question.slice(0, 150) + '…' : q.question) + '</a></td><td class="s">D' + (i + 1) + '</td><td>' + (s === 'right' ? '<span class="chip g">✅ right</span>' : s === 'wrong' ? '<span class="chip r">❌ wrong</span>' : '<span class="chip">new</span>') + '</td><td class="s">' + (qs ? qs.ok + ' / ' + qs.n : '–') + '</td></tr>'; }).join('')
+    + '</tbody></table></div>';
 }
 // ----- exam mode (timed, no feedback until submit)
 function aExam() { if (S.aex === undefined) S.aex = store.get('a_exam', null); return S.aex; }
@@ -944,7 +1016,7 @@ function aPace() {
   return diff >= -2 ? '<span class="pace ok">🟢 On pace</span>' : '<span class="pace bad">🟠 Behind by ' + (-diff) + '</span>';
 }
 function aExamView() {
-  const x = S.aex; if (x.result) return aResult();
+  const x = S.aex; if (x.result) return aResult(x, false);
   const q = aQid(x.ids[x.i]), pick = [].concat(x.ans[q.qid] == null ? [] : x.ans[q.qid]), multi = q.select > 1, fl = !!x.flags[q.qid];
   const answered = x.ids.filter((id) => [].concat(x.ans[id] == null ? [] : x.ans[id]).length).length;
   return '<div class="exbar"><b>⏱️ <span id="aClock">' + aFmt(aLeft()) + '</span></b><span>Question ' + (x.i + 1) + ' / ' + x.ids.length + '</span><span>' + answered + ' answered · ' + Object.keys(x.flags).filter((k) => x.flags[k]).length + ' flagged</span><span id="aPace">' + aPace() + '</span><button class="btn sm ghost" data-asubmit="1">Submit exam</button></div>'
@@ -966,17 +1038,17 @@ function aSubmit(auto) {
   x.ids.forEach((id) => { const q = aQid(id), p = x.ans[id], r = aIsRight(q, p == null ? null : p); if (r) ok++; tot[q.domain] = (tot[q.domain] || 0) + 1; dom[q.domain] = (dom[q.domain] || 0) + (r ? 1 : 0); if (p != null && [].concat(p).length) aRecord(q, p); else aRecord(q, -1); });
   const pc = Math.round(ok * 100 / x.ids.length), dp = {}; Object.keys(tot).forEach((d) => { dp[d] = Math.round(dom[d] * 100 / tot[d]); });
   x.result = { ok, n: x.ids.length, pct: pc, scaled: aScale(pc), dom: dp, mins: Math.round((Date.now() - x.start) / 60000), auto: !!auto };
-  const H = aHist(); H.push({ mock: x.mock, date: aToday(), scaled: x.result.scaled, pct: pc, dom: dp, mins: x.result.mins }); store.set('a_hist', H);
+  const H = aHist(); H.push({ mock: x.mock, date: aToday(), at: Date.now(), scaled: x.result.scaled, pct: pc, ok, n: x.ids.length, dom: dp, mins: x.result.mins, auto: !!auto, ids: x.ids, ans: x.ans, flags: x.flags }); store.set('a_hist', H);
   aSaveExam(); S.arev = 'wrong';
 }
-function aResult() {
-  const x = S.aex, r = x.result, pass = r.scaled >= 720;
+function aResult(x, past) {
+  const r = x.result, pass = r.scaled >= 720;
   const D = aD().map((d, i) => Object.assign({ c: aCol(d, i) }, d)).filter((d) => r.dom[d.id] != null);
   const weak = D.slice().sort((a, b) => r.dom[a.id] - r.dom[b.id])[0];
   const list2 = x.ids.map((id, i) => ({ q: aQid(id), i, p: x.ans[id] })).filter((o) => S.arev === 'all' || (S.arev === 'flag' ? x.flags[o.q.qid] : !aIsRight(o.q, o.p)));
-  return '<div class="ahero" style="background:linear-gradient(135deg,' + (pass ? '#15803d,#0d9488' : '#c2410c,#be185d') + ')"><div><span class="pill">Mock ' + esc(x.mock) + (r.auto ? ' · time ran out' : '') + ' · ' + r.mins + ' min</span>'
-    + '<h1>' + r.scaled + ' / 1000 · ' + (pass ? 'Pass ✅' : 'Below 720') + '</h1><p class="lead">' + r.ok + ' of ' + r.n + ' correct (' + r.pct + '%). Estimated scaled score; Anthropic doesn\'t publish its conversion.</p>'
-    + '<div class="pills"><button class="btn sm" data-exam="' + esc(x.mock) + '">Retake</button><button class="btn sm" data-aclose="1">Done</button></div></div>' + ring(r.pct, 'correct', '#ffc93c') + '</div>'
+  return '<div class="ahero" style="background:linear-gradient(135deg,' + (pass ? '#15803d,#0d9488' : '#c2410c,#be185d') + ')"><div><span class="pill">Mock ' + esc(x.mock) + (x.date ? ' · ' + esc(x.date) : '') + (r.auto ? ' · time ran out' : '') + ' · ' + r.mins + ' min</span>'
+    + (past ? '' : '') + '<h1>' + r.scaled + ' / 1000 · ' + (pass ? 'Pass ✅' : 'Below 720') + '</h1><p class="lead">' + r.ok + ' of ' + r.n + ' correct (' + r.pct + '%). Estimated scaled score; Anthropic doesn\'t publish its conversion.</p>'
+    + '<div class="pills"><button class="btn sm" data-exam="' + esc(x.mock) + '">Retake</button><button class="btn sm" data-aclose="1">' + (past ? '← Back' : 'Done') + '</button></div></div>' + ring(r.pct, 'correct', '#ffc93c') + '</div>'
     + '<h2>📊 Score by domain</h2><div class="card">' + (weak ? '<p><b>Focus next:</b> ' + esc(weak.icon + ' ' + weak.name) + ' (' + r.dom[weak.id] + '%). <button class="btn sm" data-adom="' + esc(weak.id) + '">Study it</button></p>' : '')
     + D.map((d) => '<div class="drow' + (d === weak ? ' weak' : '') + '"><span>' + esc(d.icon + ' ' + d.name) + ' <small>' + esc(d.weight) + '</small></span><div class="bar big"><i style="width:' + r.dom[d.id] + '%;background:' + (r.dom[d.id] >= 72 ? '#16a34a' : r.dom[d.id] >= 60 ? '#f59e0b' : '#dc2626') + '"></i></div><b>' + r.dom[d.id] + '%</b></div>').join('') + '</div>'
     + '<h2>🔍 Review</h2><div class="row" style="margin-top:0">' + [['wrong', 'Wrong & skipped'], ['flag', 'Flagged'], ['all', 'All']].map(([k, l]) => '<button class="btn sm ' + (S.arev === k ? '' : 'ghost') + '" data-arev="' + k + '">' + l + '</button>').join('') + '</div>'
@@ -986,9 +1058,9 @@ function aResult() {
 }
 function aMistakes() {
   const m = aMist(), due = aQ().filter((q) => m[q.qid] && m[q.qid].due <= aToday()), later = Object.keys(m).length - due.length;
+  if (S.apr && S.apr.set === 'mist') return aStep(S.apr);
   if (!due.length) return '<h2>🔁 Mistakes</h2><div class="card"><b>Nothing due today.</b> ' + (later ? later + ' scheduled for later.' : 'Wrong answers from practice and mock exams show up here.') + '</div>';
-  if (!S.apr || S.apr.set !== 'mist') S.apr = { set: 'mist', ids: due.map((q) => q.qid), ans: {} };
-  return '<h2>🔁 Mistakes due today (' + S.apr.ids.length + ')</h2>' + S.apr.ids.map(aQid).filter(Boolean).map((q, i) => aQCard(q, i + 1, S.apr)).join('');
+  return '<h2>🔁 Mistakes</h2><div class="card"><b>' + due.length + ' questions due today.</b> ' + (later ? later + ' more scheduled later. ' : '') + 'Get one right and it comes back after 3, 7 and 21 days, then retires.<div class="row"><button class="btn" data-amist="1">Start review</button></div></div>';
 }
 function aFlash() {
   const F = (S.arch || {}).flashcards || [];
@@ -1018,18 +1090,31 @@ function aGo(tab) { S.tab = tab; location.hash = tab; render(); window.scrollTo(
 function aShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function aClick(b) {
   const d = b.dataset;
-  if (d.tab) { S.adom = null; S.atopic = null; if (S.apr && S.apr.set === 'mist') S.apr = null; aGo(d.tab); return true; }
+  if (d.tab) { S.adom = null; S.atopic = null; S.apr = null; S.apast = null; aGo(d.tab); return true; }
+  if (d.astep) { const st = S.apr; st.i = Math.max(0, Math.min(st.ids.length, st.i + +d.astep)); render(); window.scrollTo(0, 0); return true; }
+  if (d.aretry) { const st = S.apr, ids = st.ids.filter((id) => d.aretry === 'wrong' ? st.ans[id] && !st.ans[id].correct : !st.ans[id]);
+    if (d.aretry === 'wrong') aStartSet(st.set, ids, st.back); else { st.i = st.ids.indexOf(ids[0]); } render(); window.scrollTo(0, 0); return true; }
+  if (d.asmart) { aStartSet('smart', aSmartIds(+d.asmart)); aGo('a-prac'); return true; }
+  if (d.amist) { const m = aMist(); aStartSet('mist', aShuffle(aQ().filter((q) => m[q.qid] && m[q.qid].due <= aToday()).map((q) => q.qid)), 'a-mist'); render(); window.scrollTo(0, 0); return true; }
+  if (d.abank) { const f = S.abf || {}, A = aAns(), M = aMist(), st = (q) => !A[q.qid] ? 'unseen' : A[q.qid].correct ? 'right' : 'wrong';
+    const ids = aQ().filter((q) => (!f.mock || q.mock === f.mock) && (!f.dom || q.domain === f.dom) && (!f.st || (f.st === 'due' ? M[q.qid] : st(q) === f.st)) && (!f.q || (q.question + ' ' + q.options.join(' ')).toLowerCase().includes(f.q.toLowerCase()))).map((q) => q.qid);
+    aStartSet('bank', ids, 'a-bank'); S.tab = 'a-bank'; render(); window.scrollTo(0, 0); return true; }
+  if (d.aone) { aStartSet('bank', [d.aone], S.tab); render(); window.scrollTo(0, 0); return true; }
+  if (d.apast) { S.apast = +d.apast; S.arev = 'wrong'; aGo('a-prac'); return true; }
+  if (d.aexp) { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('a_')) o[k] = localStorage.getItem(k); }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'architect-prep', saved: new Date().toISOString(), data: o })], { type: 'application/json' })); a.download = 'architect-progress-' + aToday() + '.json'; a.click(); return true; }
   if (d.adom) { S.adom = d.adom; S.atopic = null; aGo('a-dom'); return true; }
   if (d.atopic) { S.atopic = d.atopic; S.adom = (aTopics().find((t) => t.id === d.atopic) || {}).dom; aGo('a-dom'); return true; }
   if (d.aback) { if (d.aback === 'topic') S.atopic = null; else S.adom = null; render(); window.scrollTo(0, 0); return true; }
   if (d.adone) { const v = aDone(); v[d.adone] = !v[d.adone]; store.set('a_done', v); render(); return true; }
-  if (d.atq) { S.apr = { set: d.atq, ids: aQ().filter((q) => q.topic === d.atq).map((q) => q.qid), ans: {} }; S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
+  if (d.atq) { aStartSet(d.atq, aQ().filter((q) => q.topic === d.atq).map((q) => q.qid), 'a-dom'); S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
   if (d.aset) { const set = d.aset === 'sel' ? ($('aSet') || {}).value || 'all' : d.aset;
     const isMock = ((S.arch || {}).mocks || []).some((m) => m.id === set);
-    S.apr = { set, ids: aShuffle(aQ().filter((q) => set === 'all' || (isMock ? q.mock === set : q.domain === set)).map((q) => q.qid)), ans: {} };
-    S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
-  if (d.aclose) { S.apr = null; if (S.aex && S.aex.result) { S.aex = null; store.set('a_exam', null); } aGo('a-prac'); return true; }
-  if (d.exam) { const x = aExam(); if (x && !x.result && !confirm('An exam is in progress. Discard it and start a new one?')) return true; aStartExam(d.exam); S.apr = null; aGo('a-prac'); return true; }
+    aStartSet(set, aShuffle(aQ().filter((q) => set === 'all' || (isMock ? q.mock === set : q.domain === set)).map((q) => q.qid)));
+    S.adom = null; S.atopic = null; S.apast = null; aGo('a-prac'); return true; }
+  if (d.aclose) { const back = (S.apr || {}).back; S.apr = null; if (S.apast != null) { S.apast = null; aGo('a-prac'); return true; } if (S.aex && S.aex.result) { S.aex = null; store.set('a_exam', null); } aGo(back || S.tab || 'a-prac'); return true; }
+  if (d.aresume) { S.apr = null; S.apast = null; aGo('a-prac'); return true; }
+  if (d.exam) { S.apast = null; const x = aExam(); if (x && !x.result && !confirm('An exam is in progress. Discard it and start a new one?')) return true; aStartExam(d.exam); S.apr = null; aGo('a-prac'); return true; }
   if (d.aq) { const st = S.apr; const q = aQid(d.aq); if (st && q) { aPick(st, q, +d.k); render(); } return true; }
   if (d.acheck) { const st = S.apr, q = aQid(d.acheck), s = ((st || {}).sel || {})[q.qid] || []; if (s.length === q.select) { st.ans[q.qid] = { pick: s, correct: aRecord(q, s) }; render(); } return true; }
   if (d.ex != null) { const x = S.aex, q = aQid(x.ids[x.i]), k = +d.ex;
@@ -1052,6 +1137,8 @@ function aClick(b) {
 }
 function aChange(e) {
   if (S.track !== 'arch') return false;
+  if (e.target.dataset.abf) { S.abf[e.target.dataset.abf] = e.target.value; render(); return true; }
+  if (e.target.id === 'aImp' && e.target.files[0]) { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== 'architect-prep') throw 0; Object.entries(j.data).forEach(([k, v]) => localStorage.setItem(k, v)); S.aex = undefined; toast('Backup loaded'); render(); } catch (err) { toast('Not a valid backup file'); } }; r.readAsText(e.target.files[0]); return true; }
   if (e.target.id === 'aDate') { store.set('a_date', e.target.value); render(); return true; }
   if (e.target.dataset.aplan) { const v = store.get('a_plan', {}); v[e.target.dataset.aplan] = e.target.checked; store.set('a_plan', v); return true; }
   if (e.target.dataset.aday) { const v = store.get('a_day', {}); v[e.target.dataset.aday] = e.target.checked; store.set('a_day', v); return true; }
@@ -1063,6 +1150,18 @@ setInterval(() => {
   const c = $('aClock'), p = $('aPace'); if (c) c.textContent = aFmt(aLeft()); if (p) p.innerHTML = aPace();
 }, 1000);
 
+document.addEventListener('input', (e) => { if (e.target.id === 'abQ') { S.abf.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('abQ'); el.focus(); el.setSelectionRange(pos, pos); } });
+document.addEventListener('keydown', (e) => {
+  if (S.track !== 'arch' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase(), n = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
+  const click = (sel) => { const el = document.querySelector(sel); if (el && !el.disabled) { el.click(); e.preventDefault(); } };
+  if (S.aex && !S.aex.result && S.tab === 'a-prac' && !S.apr && S.apast == null) {
+    if (n >= 0) click('[data-ex="' + n + '"]'); else if (k === 'enter' || k === 'arrowright') click('[data-exnav="1"]'); else if (k === 'arrowleft') click('[data-exnav="-1"]'); else if (k === 'f') click('[data-exflag]');
+    return; }
+  if (S.apr) {
+    if (n >= 0) click('.opt[data-k="' + n + '"]'); else if (k === 'enter' || k === 'arrowright') { if (document.querySelector('[data-acheck]:not([disabled])')) click('[data-acheck]'); else if (S.apr.ans[S.apr.ids[S.apr.i]]) click('[data-astep="1"]'); } else if (k === 'arrowleft') click('[data-astep="-1"]');
+  }
+});
 function render() {
   nav();
   if (S.track === 'arch') { renderKpis(); try { $('main').innerHTML = aView(); } catch (e) { $('main').innerHTML = '<div class="empty">Could not render this tab: ' + esc(e.message) + '</div>'; } return; }

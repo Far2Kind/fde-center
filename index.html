@@ -791,7 +791,7 @@ const aTopics = () => aD().flatMap((d) => (d.topics || []).map((t) => Object.ass
 const aEmpty = (what) => '<div class="empty">📥 No ' + what + ' yet.</div>';
 const aKey = (q) => [].concat(q.answer).slice().sort().join(',');
 const aIsRight = (q, pick) => pick != null && [].concat(pick).slice().sort().join(',') === aKey(q);
-const aLet = (k) => 'ABCD'[k];
+const aLet = (k) => 'ABCDE'[k];
 const aMin = () => ((S.arch || {}).exam || {}).minutes || 120;
 // Scaled score estimate: 72% correct ~ 720. Anthropic does not publish the conversion.
 const aScale = (p) => Math.round(p <= 72 ? 100 + p / 72 * 620 : 720 + (p - 72) / 28 * 280);
@@ -860,7 +860,7 @@ function aMockCards() {
   const H = aHist();
   return '<div class="dgrid">' + ((S.arch || {}).mocks || []).map((m, i) => {
     const hs = H.filter((h) => h.mock === m.id), best = hs.reduce((b, h) => Math.max(b, h.scaled), 0), n = aQ().filter((q) => q.mock === m.id).length;
-    return '<div class="dcard" style="--c:' + A_COLORS[i + 1] + ';cursor:default"><div class="dtop"><span class="di">📝</span><b>' + n + ' questions · ' + aMin() + ' min</b></div><h3>' + esc(m.name) + '</h3>'
+    return '<div class="dcard" style="--c:' + A_COLORS[i + 1] + ';cursor:default"><div class="dtop"><span class="di">📝</span><b>' + n + ' questions · ' + aMin() + ' min</b></div><h3>' + esc(m.name) + ' <span class="chip ' + (m.level === 'Exam-level' ? 'r' : 'g') + '" style="font-size:13px;vertical-align:3px">' + esc(m.level || '') + '</span></h3>'
       + '<p class="muted" style="color:var(--ink)">' + (hs.length ? 'Best <b>' + best + '</b> · ' + hs.length + ' attempt' + (hs.length > 1 ? 's' : '') + (best >= 720 ? ' · ✅ pass' : '') : 'Not taken yet') + '</p>'
       + '<div class="row" style="margin-top:8px">' + (aExam() && !aExam().result && aExam().mock === m.id ? '<button class="btn sm" data-aresume="1">▶️ Resume exam</button>' : '<button class="btn sm" data-exam="' + m.id + '">⏱️ Exam mode</button>') + '<button class="btn sm ghost" data-aset="' + m.id + '">Practice mode</button></div></div>'; }).join('') + '</div>';
 }
@@ -951,7 +951,7 @@ function aStep(st) {
       + (t.title ? '<p style="margin-top:12px">📘 Topic: <a href="#" data-atopic="' + esc(t.id) + '"><b>' + esc(t.title) + '</b></a>' + (r.correct ? '' : ' · added to 🔁 Mistakes (back tomorrow)') + '</p>' : '') : '')
     + '<div class="tabnav"><button class="btn ghost" data-astep="-1" ' + (st.i ? '' : 'disabled') + '>← Previous</button>'
     + (r ? '<button class="btn" data-astep="1">' + (st.i === N - 1 ? 'Finish' : 'Next →') + '</button>' : '<button class="btn ghost" data-astep="1">Skip</button>') + '</div></div>'
-    + '<p class="muted" style="color:var(--ink)">⌨️ Keys: A to D to answer, Enter for next, ← for previous</p>';
+    + '<p class="muted" style="color:var(--ink)">⌨️ Keys: A to E to answer, Enter for next, ← for previous</p>';
 }
 function aStepSummary(st) {
   const Q = st.ids.map(aQid).filter(Boolean), wrong = Q.filter((q) => st.ans[q.qid] && !st.ans[q.qid].correct), skipped = Q.filter((q) => !st.ans[q.qid]);
@@ -980,7 +980,7 @@ function aAttempts() {
 function aPractice() {
   if (S.apast != null) { const h = aHist()[S.apast]; if (h && h.ids) return aResult({ mock: h.mock, date: h.date, ids: h.ids, ans: h.ans || {}, flags: h.flags || {}, result: { ok: h.ok, n: h.n, pct: h.pct, scaled: h.scaled, dom: h.dom, mins: h.mins, auto: h.auto } }, true); S.apast = null; }
   if (S.apr && S.apr.set !== 'mist') return aStep(S.apr);
-  return '<h2>📝 Mock exams</h2><p class="lead" style="margin-top:0">⏱️ <b>Exam mode</b> works like the real test: timed, no feedback until you submit. 🎯 <b>Practice mode</b> shows why each answer is right or wrong before you move on.</p>'
+  return '<h2>📝 Mock exams</h2><p class="lead" style="margin-top:0">🟢 <b>Warm-up</b> mocks (A to C) build the basics. 🔴 <b>Exam-level</b> mocks (D onward) match the real exam style: long scenarios, numbers, all options plausible.<br>⏱️ <b>Exam mode</b> works like the real test: timed, no feedback until you submit. 🎯 <b>Practice mode</b> shows why each answer is right or wrong before you move on.</p>'
     + aMockCards() + '<h2>📊 Domains and weights</h2>' + aDomTable() + aHistChart() + aAttempts()
     + '<h2>🎯 Targeted practice</h2><div class="dgrid m3">'
     + '<div class="dcard" style="--c:#db2777;cursor:default"><h3>🧠 Smart set</h3><p>20 questions picked from your mistakes, unseen questions and weakest domains.</p><button class="btn sm" data-asmart="20">Start</button></div>'
@@ -1153,7 +1153,7 @@ setInterval(() => {
 document.addEventListener('input', (e) => { if (e.target.id === 'abQ') { S.abf.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('abQ'); el.focus(); el.setSelectionRange(pos, pos); } });
 document.addEventListener('keydown', (e) => {
   if (S.track !== 'arch' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toLowerCase(), n = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
+  const k = e.key.toLowerCase(), n = 'abcde'.indexOf(k) >= 0 ? 'abcde'.indexOf(k) : '12345'.indexOf(k);
   const click = (sel) => { const el = document.querySelector(sel); if (el && !el.disabled) { el.click(); e.preventDefault(); } };
   if (S.aex && !S.aex.result && S.tab === 'a-prac' && !S.apr && S.apast == null) {
     if (n >= 0) click('[data-ex="' + n + '"]'); else if (k === 'enter' || k === 'arrowright') click('[data-exnav="1"]'); else if (k === 'arrowleft') click('[data-exnav="-1"]'); else if (k === 'f') click('[data-exflag]');

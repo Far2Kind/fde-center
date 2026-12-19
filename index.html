@@ -243,6 +243,22 @@ body.arch nav button:hover{background:#14504d}
 .flash{min-height:240px;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:700;cursor:pointer;border-top:6px solid #0d9488;padding:30px}
 .flash.back{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);font-size:19px;font-weight:600}
 body.arch button.btn{background:linear-gradient(135deg,#0d9488,#0891b2);box-shadow:0 4px 12px rgba(13,148,136,.35)}body.arch button.btn.ghost{background:#fff;color:#0f766e;border-color:#99e0d6;box-shadow:none}body.arch .opt .k{background:#e0f7f4;color:#0f766e}body.arch .t-quiz{border-top-color:#0d9488}
+.opt.sel{border-color:#0d9488;background:#e6f7f4}.opt.sel .k{background:#0d9488;color:#fff}
+div.opt{cursor:default}
+.whys{display:grid;gap:8px;margin-top:12px}.why{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.5;background:#fff}
+.why.ok{border-color:#9fd8b8;background:var(--okS)}.why.bad{border-color:#f3b4b7;background:var(--badS)}
+.qstem{font-size:19px;line-height:1.55;font-weight:600}
+.exbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#0b2a2f;color:#fff;border-radius:16px;padding:12px 18px;font-weight:700;font-size:16px}
+.exbar b{font-size:24px;font-variant-numeric:tabular-nums}.exbar .btn{margin-left:auto}
+.pace{border-radius:999px;padding:3px 12px;font-size:15px}.pace.ok{background:#dcfce7;color:#14532d}.pace.bad{background:#ffedd5;color:#7c2d12}
+.navg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.navg button{height:40px;border-radius:9px;border:1.5px solid #cbd2e3;background:#fff;font:700 15px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.navg button.ans{background:#ccfbf1;border-color:#5eead4}.navg button.fl{background:#fee2e2;border-color:#f87171}.navg button.cur{outline:3px solid #0d9488;outline-offset:1px}
+.drow{display:grid;grid-template-columns:minmax(0,1.4fr) 2fr 56px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #eef0f6;font-weight:600}
+.drow:first-of-type{border-top:0}.drow small{color:var(--ink2);font-weight:600}.drow b{text-align:right;font-size:18px}.drow.weak{background:#fff7ed;border-radius:12px;padding:10px 12px;margin:0 -12px}
+.dcard .row .btn{min-height:40px}
+@media(max-width:700px){.drow{grid-template-columns:1fr 60px}.drow .bar{grid-column:1/-1;order:3}.exbar{gap:10px}}
+.dgrid.m3{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
 .cheat{columns:2 380px;column-gap:16px}.cheat .card{break-inside:avoid;margin:0 0 16px;border-top:6px solid #0d9488}
 </style>
 </head>
@@ -753,72 +769,111 @@ function vArchive() {
 }
 
 // ---------- Architect track (Claude Certified Architect, Professional)
-const A_TABS = [['a-home', '🏠 Overview'], ['a-plan', '🗓️ Study plan'], ['a-dom', '📘 Domains'], ['a-prac', '📝 Practice exam'], ['a-flash', '🃏 Flashcards'], ['a-mist', '🔁 Mistakes'], ['a-cheat', '📌 Cheat sheet'], ['a-src', '🔗 Sources']];
+const A_TABS = [['a-home', '🏠 Overview'], ['a-plan', '🗓️ Study plan'], ['a-dom', '📘 Domains'], ['a-prac', '📝 Mock exams'], ['a-flash', '🃏 Flashcards'], ['a-mist', '🔁 Mistakes'], ['a-cheat', '📌 Cheat sheet'], ['a-day', '✅ Exam day'], ['a-src', '🔗 Sources']];
 const A_COLORS = ['#0d9488', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#b45309'];
 const A_STEPS = [1, 3, 7, 21];
 const aD = () => (S.arch || {}).domains || [];
 const aQ = () => (S.arch || {}).questions || [];
+const aQid = (id) => aQ().find((q) => q.qid === id);
 const aCol = (d, i) => d.color || A_COLORS[i % A_COLORS.length];
 const aDom = (id) => aD().find((d) => d.id === id) || {};
 const aDone = () => store.get('a_done', {});
 const aAns = () => store.get('a_ans', {});
 const aMist = () => store.get('a_mist', {});
+const aHist = () => store.get('a_hist', []);
 const aToday = () => new Date().toISOString().slice(0, 10);
 const aAddDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const aTopics = () => aD().flatMap((d) => (d.topics || []).map((t) => Object.assign({ dom: d.id }, t)));
-const aEmpty = (what) => '<div class="empty">📥 No ' + what + ' yet. Share the exam material in chat and it will be organized here.</div>';
+const aEmpty = (what) => '<div class="empty">📥 No ' + what + ' yet.</div>';
+const aKey = (q) => [].concat(q.answer).slice().sort().join(',');
+const aIsRight = (q, pick) => pick != null && [].concat(pick).slice().sort().join(',') === aKey(q);
+const aLet = (k) => 'ABCD'[k];
+const aMin = () => ((S.arch || {}).exam || {}).minutes || 120;
+// Scaled score estimate: 72% correct ~ 720. Anthropic does not publish the conversion.
+const aScale = (p) => Math.round(p <= 72 ? 100 + p / 72 * 620 : 720 + (p - 72) / 28 * 280);
 function aDays() { const d = store.get('a_date', (S.arch.exam || {}).date || ''); if (!d) return null; return Math.ceil((new Date(d) - new Date(aToday())) / 864e5); }
+function aRecord(q, pick) {
+  const ok = aIsRight(q, pick), A = aAns(); A[q.qid] = { correct: ok, at: aToday() }; store.set('a_ans', A);
+  const M = aMist(), cur = M[q.qid];
+  if (!ok) M[q.qid] = { step: 0, due: aAddDays(1) };
+  else if (cur) { const st = cur.step + 1; if (st >= A_STEPS.length) delete M[q.qid]; else M[q.qid] = { step: st, due: aAddDays(A_STEPS[st]) }; }
+  store.set('a_mist', M); return ok;
+}
 function aStats() {
   const a = aAns(), ids = Object.keys(a), ok = ids.filter((k) => a[k].correct).length;
   const m = aMist(), due = Object.keys(m).filter((k) => m[k].due <= aToday()).length;
-  const T = aTopics(), dn = aDone();
-  return { answered: ids.length, acc: ids.length ? Math.round(ok * 100 / ids.length) : null, due, topics: T.length, done: T.filter((t) => dn[t.id]).length };
+  const T = aTopics(), dn = aDone(), H = aHist();
+  return { answered: ids.length, acc: ids.length ? Math.round(ok * 100 / ids.length) : null, due, topics: T.length, done: T.filter((t) => dn[t.id]).length, last: H[H.length - 1] || null, best: H.reduce((b, h) => Math.max(b, h.scaled), 0) };
 }
 function aKpis() {
   const s = aStats(), d = aDays();
   $('kpis').innerHTML = [
+    ['🏁 ' + (s.last ? s.last.scaled : '–'), 'last mock / 1000'],
     ['📘 ' + s.done + '/' + s.topics, 'topics done'],
-    ['🎯 ' + pct(s.acc), 'practice accuracy'],
     ['🔁 ' + s.due, 'mistakes due'],
     ['⏳ ' + (d == null ? '–' : d), 'days to exam']
   ].map(([b, x]) => '<div class="stat"><b>' + esc(b) + '</b><span>' + esc(x) + '</span></div>').join('');
 }
 function aView() {
-  return ({ 'a-home': aHome, 'a-plan': aPlan, 'a-dom': aDomains, 'a-prac': aPractice, 'a-flash': aFlash, 'a-mist': aMistakes, 'a-cheat': aCheat, 'a-src': aSources }[S.tab] || aHome)();
+  if (S.tab === 'a-prac' && aExam()) return aExamView();
+  return ({ 'a-home': aHome, 'a-plan': aPlan, 'a-dom': aDomains, 'a-prac': aPractice, 'a-flash': aFlash, 'a-mist': aMistakes, 'a-cheat': aCheat, 'a-day': aDay, 'a-src': aSources }[S.tab] || aHome)();
 }
 function aDomStats(d) {
   const ts = d.topics || [], dn = aDone(), a = aAns(), qs = aQ().filter((q) => q.domain === d.id);
   const ans = qs.filter((q) => a[q.qid]), ok = ans.filter((q) => a[q.qid].correct).length;
   return { done: ts.filter((t) => dn[t.id]).length, n: ts.length, acc: ans.length ? Math.round(ok * 100 / ans.length) : null, q: qs.length };
 }
+function aReady(s) {
+  const tp = s.topics ? s.done / s.topics * 100 : 0;
+  if (!s.last) return Math.round(tp * 0.4);
+  return Math.round(Math.min(100, 0.3 * tp + 0.7 * Math.min(100, s.last.scaled / 7.8)));
+}
 function aHome() {
   const e = (S.arch || {}).exam || {}, s = aStats(), d = aDays();
-  const ready = s.topics ? Math.round((s.done / s.topics) * 50 + (s.acc || 0) / 2) : 0;
   const facts = [['🕒', e.duration], ['❓', e.questions], ['✅', e.passing], ['💻', e.format], ['💴', e.cost]].filter((x) => x[1]);
-  const weak = aD().map((x, i) => Object.assign({ i }, x, aDomStats(x))).filter((x) => x.acc != null).sort((a, b) => a.acc - b.acc)[0];
-  return '<div class="ahero"><div><span class="nx" style="background:var(--gold);color:#2b2000;border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px">🏛️ Exam prep</span>'
+  return '<div class="ahero"><div><span class="nx" style="background:var(--gold);color:#2b2000;border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px">🏛️ ' + esc(e.code || 'Exam prep') + ' · ' + esc(e.guide || '') + '</span>'
     + '<h1>' + esc(e.name || 'Claude Certified Architect, Professional') + '</h1>'
-    + '<p class="lead">' + (d == null ? 'Set your exam date to get a countdown and a paced plan.' : d >= 0 ? '<b>' + d + ' days</b> to exam day.' : 'Exam date has passed.') + '</p>'
+    + '<p class="lead">' + (d == null ? 'Set your exam date for a countdown.' : d >= 0 ? '<b>' + d + ' days</b> to exam day.' : 'Exam date has passed.') + (s.last ? ' Last mock: <b>' + s.last.scaled + '</b> (' + (s.last.scaled >= 720 ? 'pass' : 'below 720') + ').' : '') + '</p>'
     + '<div class="pills">' + facts.map((f) => '<span class="pill">' + f[0] + ' ' + esc(f[1]) + '</span>').join('')
     + '<span class="pill">📅 <input type="date" id="aDate" value="' + esc(store.get('a_date', e.date || '')) + '"></span></div></div>'
-    + ring(ready, 'readiness', '#ffc93c') + '</div>'
+    + ring(aReady(s), 'readiness', '#ffc93c') + '</div>'
+    + '<h2>🎯 Next step</h2><div class="card">' + aNext(s) + '</div>'
+    + '<h2>🏁 Mock exams</h2>' + aMockCards() + aHistChart()
     + (e.notes && e.notes.length ? '<h2>📋 About the exam</h2><div class="card">' + list(e.notes) + '</div>' : '')
-    + '<h2>🎯 Next step</h2><div class="card">' + aNext(s, weak) + '</div>'
-    + '<h2>📘 Domains</h2>' + (aD().length ? aDomGrid() : aEmpty('domains'));
+    + '<h2>📘 Domains</h2>' + aDomGrid();
 }
-function aNext(s, weak) {
-  if (!aD().length) return '<b>Share the exam guide and study material.</b> Domains, topics, practice questions and flashcards will appear here.';
+function aNext(s) {
   if (s.due) return '<b>' + s.due + ' mistakes due today.</b> <button class="btn sm" data-tab="a-mist">Review now</button>';
-  const t = aTopics().find((x) => !aDone()[x.id]);
-  if (t) return '<b>Study:</b> ' + esc(t.title) + ' <span class="muted">(' + esc(aDom(t.dom).name) + ')</span> <button class="btn sm" data-atopic="' + esc(t.id) + '">Open</button>';
-  if (weak) return '<b>Weakest domain:</b> ' + esc(weak.name) + ' (' + weak.acc + '%). <button class="btn sm" data-aset="' + esc(weak.id) + '">Practice it</button>';
-  return '<b>All topics done.</b> Run a full mock exam. <button class="btn sm" data-aset="all">Start</button>';
+  const H = aHist(), M = ((S.arch || {}).mocks || []), untaken = M.find((m) => !H.some((h) => h.mock === m.id));
+  if (!H.length) return '<b>Take Mock A in exam mode first</b> to get a baseline, then study your weakest domain. <button class="btn sm" data-exam="A">Start Mock A</button>';
+  const last = H[H.length - 1], wk = Object.entries(last.dom || {}).sort((a, b) => a[1] - b[1])[0];
+  return (wk ? '<b>Weakest domain in your last mock:</b> ' + esc(aDom(wk[0]).name) + ' (' + wk[1] + '%). <button class="btn sm" data-adom="' + esc(wk[0]) + '">Study it</button> <button class="btn sm ghost" data-aset="' + esc(wk[0]) + '">Practice it</button>' : '')
+    + (untaken ? '<p style="margin-top:12px">Next mock: <button class="btn sm" data-exam="' + untaken.id + '">Start ' + esc(untaken.name) + '</button></p>' : '');
+}
+function aMockCards() {
+  const H = aHist();
+  return '<div class="dgrid m3">' + ((S.arch || {}).mocks || []).map((m, i) => {
+    const hs = H.filter((h) => h.mock === m.id), best = hs.reduce((b, h) => Math.max(b, h.scaled), 0), n = aQ().filter((q) => q.mock === m.id).length;
+    return '<div class="dcard" style="--c:' + A_COLORS[i + 1] + ';cursor:default"><div class="dtop"><span class="di">📝</span><b>' + n + ' questions · ' + aMin() + ' min</b></div><h3>' + esc(m.name) + '</h3>'
+      + '<p class="muted" style="color:var(--ink)">' + (hs.length ? 'Best <b>' + best + '</b> · ' + hs.length + ' attempt' + (hs.length > 1 ? 's' : '') + (best >= 720 ? ' · ✅ pass' : '') : 'Not taken yet') + '</p>'
+      + '<div class="row" style="margin-top:8px"><button class="btn sm" data-exam="' + m.id + '">⏱️ Exam mode</button><button class="btn sm ghost" data-aset="' + m.id + '">Practice mode</button></div></div>'; }).join('') + '</div>';
+}
+function aHistChart() {
+  const H = aHist(); if (!H.length) return '';
+  const W = 640, Ht = 220, p = 34, n = H.length, x = (i) => p + (n === 1 ? (W - 2 * p) / 2 : i * (W - 2 * p) / (n - 1)), y = (v) => Ht - p - (v - 100) / 900 * (Ht - 2 * p);
+  const pts = H.map((h, i) => x(i) + ',' + y(h.scaled)).join(' ');
+  return '<div class="card" style="margin-top:16px"><h3>📈 Score history <span class="muted">(estimated scaled score, pass line 720)</span></h3><svg viewBox="0 0 ' + W + ' ' + Ht + '" style="width:100%;max-height:240px">'
+    + '<line x1="' + p + '" x2="' + (W - p) + '" y1="' + y(720) + '" y2="' + y(720) + '" stroke="#dc2626" stroke-dasharray="6 5" stroke-width="2"/><text x="' + (W - p) + '" y="' + (y(720) - 6) + '" text-anchor="end" font-size="13" font-weight="700" fill="#dc2626">720</text>'
+    + '<polyline points="' + pts + '" fill="none" stroke="#0d9488" stroke-width="3"/>'
+    + H.map((h, i) => '<circle cx="' + x(i) + '" cy="' + y(h.scaled) + '" r="6" fill="' + (h.scaled >= 720 ? '#16a34a' : '#ea580c') + '"/><text x="' + x(i) + '" y="' + (y(h.scaled) - 12) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#0d1433">' + h.scaled + '</text><text x="' + x(i) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="12" fill="#3b4566">' + esc(h.mock + ' ' + h.date.slice(5)) + '</text>').join('')
+    + '</svg></div>';
 }
 function aDomGrid() {
+  if (!aD().length) return aEmpty('domains');
   return '<div class="dgrid">' + aD().map((d, i) => { const st = aDomStats(d);
-    return '<button class="dcard" style="--c:' + aCol(d, i) + '" data-adom="' + esc(d.id) + '"><div class="dtop"><span class="di">' + esc(d.icon || '📘') + '</span><b>' + esc(d.weight || '') + '</b></div>'
+    return '<button class="dcard" style="--c:' + aCol(d, i) + '" data-adom="' + esc(d.id) + '"><div class="dtop"><span class="di">' + esc(d.icon || '📘') + '</span><b>' + esc(d.weight || '') + ' of exam</b></div>'
       + '<h3>' + esc(d.name) + '</h3><div class="bar"><i style="width:' + (st.n ? st.done * 100 / st.n : 0) + '%;background:' + aCol(d, i) + '"></i></div>'
-      + '<p class="muted">' + st.done + '/' + st.n + ' topics · ' + st.q + ' questions · accuracy ' + pct(st.acc) + '</p></button>'; }).join('') + '</div>';
+      + '<p class="muted" style="color:var(--ink)">' + st.done + '/' + st.n + ' topics · ' + st.q + ' questions · accuracy ' + pct(st.acc) + '</p></button>'; }).join('') + '</div>';
 }
 function aPlan() {
   const p = (S.arch || {}).plan || [];
@@ -829,16 +884,17 @@ function aPlan() {
 }
 function aDomains() {
   if (S.atopic) return aTopicView();
-  if (!S.adom) return '<h2>📘 Domains</h2>' + (aD().length ? aDomGrid() : aEmpty('domains'));
+  if (!S.adom) return '<h2>📘 Domains</h2>' + aDomGrid();
   const i = aD().findIndex((d) => d.id === S.adom), d = aD()[i] || {}, c = aCol(d, i), dn = aDone();
   return '<button class="btn ghost sm" data-aback="dom">← All domains</button>'
-    + '<div class="lbanner" style="--c:' + c + ';margin-top:14px"><div class="eyebrow">' + esc(d.icon || '📘') + ' Domain ' + (i + 1) + (d.weight ? ' · ' + esc(d.weight) : '') + '</div><h1>' + esc(d.name) + '</h1>' + (d.summary ? '<p class="lead">' + esc(d.summary) + '</p>' : '') + '</div>'
+    + '<div class="lbanner" style="--c:' + c + ';margin-top:14px"><div class="eyebrow">' + esc(d.icon || '📘') + ' Domain ' + (i + 1) + (d.weight ? ' · ' + esc(d.weight) + ' of exam' : '') + '</div><h1>' + esc(d.name) + '</h1>' + (d.summary ? '<p class="lead">' + esc(d.summary) + '</p>' : '') + '</div>'
     + '<div class="mod" style="--c:' + c + '"><ol class="path">' + (d.topics || []).map((t, k) => '<li class="' + (dn[t.id] ? 'd' : '') + '"><span class="node">' + (dn[t.id] ? '✓' : k + 1) + '</span><a href="#" class="t" data-atopic="' + esc(t.id) + '">' + esc(t.title) + '</a><span class="m">' + (dn[t.id] ? 'Done' : '') + '</span></li>').join('') + '</ol></div>'
-    + '<div class="row"><button class="btn" data-aset="' + esc(d.id) + '">📝 Practice this domain</button></div>';
+    + '<div class="row"><button class="btn" data-aset="' + esc(d.id) + '">📝 Practice this domain (' + aDomStats(d).q + ')</button></div>';
 }
 function aTopicView() {
   const t = aTopics().find((x) => x.id === S.atopic) || {}, i = aD().findIndex((d) => d.id === t.dom), c = aCol(aD()[i] || {}, i), done = aDone()[t.id];
   const sec = (ic, h, body, cls) => body ? '<div class="card ' + (cls || '') + '"><h3>' + ic + ' ' + h + '</h3>' + body + '</div>' : '';
+  const nq = aQ().filter((q) => q.topic === t.id).length;
   return '<button class="btn ghost sm" data-aback="topic">← ' + esc(aDom(t.dom).name || 'Back') + '</button>'
     + '<div class="lbanner" style="--c:' + c + ';margin-top:14px"><div class="eyebrow">' + esc(aDom(t.dom).name) + '</div><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p class="lead">' + esc(t.summary) + '</p>' : '') + '</div>'
     + '<div style="--c:' + c + ';margin-top:16px">'
@@ -846,27 +902,93 @@ function aTopicView() {
     + sec('🔑', 'Key terms', t.key_terms && t.key_terms.length ? '<div class="terms">' + t.key_terms.map((k) => '<div class="term"><b>' + esc(k.term) + '</b>' + esc(k.def) + '</div>').join('') + '</div>' : '')
     + sec('🧩', 'Exam scenario', t.scenario ? '<p>' + esc(t.scenario) + '</p>' : '', 't-think')
     + sec('⚠️', 'Common traps', t.pitfalls && t.pitfalls.length ? list(t.pitfalls) : '', 't-why')
-    + '</div><div class="row"><button class="btn" data-adone="' + esc(t.id) + '">' + (done ? '✓ Done (undo)' : 'Mark as done') + '</button><button class="btn ghost" data-aset="' + esc(t.dom) + '">📝 Practice domain</button></div>';
+    + '</div><div class="row"><button class="btn" data-adone="' + esc(t.id) + '">' + (done ? '✓ Done (undo)' : 'Mark as done') + '</button>' + (nq ? '<button class="btn ghost" data-atq="' + esc(t.id) + '">📝 ' + nq + ' questions on this topic</button>' : '') + '</div>';
 }
-function aQCard(q, n) {
-  const a = (S.apr || {}).ans || {}, r = a[q.qid];
-  return '<div class="card t-quiz"><div class="eyebrow">Q' + n + ' · ' + esc(aDom(q.domain).name || '') + '</div><h3>' + esc(q.question) + '</h3>'
-    + q.options.map((o, k) => '<button class="opt ' + (r ? (k === q.answer ? 'ok' : k === r.pick ? 'bad' : '') : '') + '" data-aq="' + esc(q.qid) + '" data-k="' + k + '" ' + (r ? 'disabled' : '') + '><span class="k">' + 'ABCDEFG'[k] + '</span><span>' + esc(o) + '</span></button>').join('')
-    + (r ? '<div class="fb ' + (r.correct ? 'ok' : 'bad') + '"><b>' + (r.correct ? 'Correct.' : 'Not quite.') + '</b> ' + esc(q.explanation || '') + '</div>' : '') + '</div>';
+// ----- practice mode (instant feedback)
+function aWhy(q, pick) {
+  const right = [].concat(q.answer);
+  return '<div class="whys">' + q.options.map((o, k) => '<div class="why ' + (right.includes(k) ? 'ok' : [].concat(pick).includes(k) ? 'bad' : '') + '"><b>' + aLet(k) + (right.includes(k) ? ' ✓' : ' ✗') + '</b> ' + esc((q.why || [])[k] || '') + '</div>').join('') + '</div>';
+}
+function aQCard(q, n, st) {
+  const r = st.ans[q.qid], sel = (st.sel || {})[q.qid] || [], multi = q.select > 1, right = [].concat(q.answer);
+  return '<div class="card t-quiz"><div class="eyebrow">Q' + n + ' · ' + esc(aDom(q.domain).name || '') + (multi ? ' · <b style="color:#b45309">Choose ' + q.select + '</b>' : '') + '</div><h3 class="qstem">' + esc(q.question) + '</h3>'
+    + q.options.map((o, k) => { const cls = r ? (right.includes(k) ? 'ok' : [].concat(r.pick).includes(k) ? 'bad' : '') : (sel.includes(k) ? 'sel' : '');
+      return '<button class="opt ' + cls + '" data-aq="' + esc(q.qid) + '" data-k="' + k + '" ' + (r ? 'disabled' : '') + '><span class="k">' + aLet(k) + '</span><span>' + esc(o) + '</span></button>'; }).join('')
+    + (!r && multi ? '<button class="btn sm" data-acheck="' + esc(q.qid) + '" ' + (sel.length === q.select ? '' : 'disabled') + '>Check answer</button>' : '')
+    + (r ? '<div class="fb ' + (r.correct ? 'ok' : 'bad') + '"><b>' + (r.correct ? 'Correct.' : 'Not quite. Answer: ' + right.map(aLet).join(' + ')) + '</b></div>' + aWhy(q, r.pick) : '') + '</div>';
+}
+function aPick(st, q, k) {
+  if (st.ans[q.qid]) return;
+  if (q.select > 1) { st.sel = st.sel || {}; const s = st.sel[q.qid] || []; st.sel[q.qid] = s.includes(k) ? s.filter((x) => x !== k) : s.length < q.select ? s.concat(k) : s; return; }
+  st.ans[q.qid] = { pick: k, correct: aRecord(q, k) };
 }
 function aPractice() {
-  if (!aQ().length) return '<h2>📝 Practice exam</h2>' + aEmpty('practice questions');
-  const pick = '<div class="row"><select id="aSet" style="width:auto">' + [['all', 'Full mock (all domains)']].concat(aD().map((d) => [d.id, d.name])).map(([v, l]) => '<option value="' + esc(v) + '" ' + ((S.apr || {}).set === v ? 'selected' : '') + '>' + esc(l) + '</option>').join('') + '</select><button class="btn" data-aset="sel">Start new set</button></div>';
-  if (!S.apr) return '<h2>📝 Practice exam</h2><div class="card"><p>Pick a domain or run a full mock. Wrong answers go to 🔁 Mistakes and come back after 1, 3, 7 and 21 days.</p>' + pick + '</div>';
-  const Q = S.apr.ids.map((id) => aQ().find((q) => q.qid === id)).filter(Boolean), a = S.apr.ans, n = Object.keys(a).length, ok = Object.values(a).filter((x) => x.correct).length;
-  return '<h2>📝 ' + esc(S.apr.set === 'all' ? 'Full mock' : aDom(S.apr.set).name) + '</h2><div class="card"><span class="score">' + ok + '/' + n + '</span> <span class="muted">answered of ' + Q.length + '</span>' + pick + '</div>'
-    + Q.map((q, i) => aQCard(q, i + 1)).join('');
+  const M = (S.arch || {}).mocks || [];
+  const head = '<h2>📝 Mock exams</h2>' + aMockCards() + aHistChart()
+    + '<h2>🎯 Practice by domain</h2><div class="card"><p>Instant feedback with an explanation for every option. Wrong answers go to 🔁 Mistakes and come back after 1, 3, 7 and 21 days.</p><div class="row"><select id="aSet" style="width:auto">'
+    + aD().map((d) => '<option value="' + esc(d.id) + '">' + esc(d.name) + ' (' + aDomStats(d).q + ')</option>').join('') + '<option value="all">All 210 questions, shuffled</option></select><button class="btn" data-aset="sel">Start</button></div></div>';
+  if (!S.apr || S.apr.set === 'mist') return head;
+  const Q = S.apr.ids.map(aQid).filter(Boolean), a = S.apr.ans, n = Object.keys(a).length, ok = Object.values(a).filter((x) => x.correct).length;
+  const title = M.some((m) => m.id === S.apr.set) ? 'Mock ' + S.apr.set + ' (practice mode)' : S.apr.set === 'all' ? 'All questions' : S.apr.set.startsWith('t') ? (aTopics().find((t) => t.id === S.apr.set) || {}).title : aDom(S.apr.set).name;
+  return '<button class="btn ghost sm" data-aclose="1">← Mock exams</button><h2>📝 ' + esc(title) + '</h2><div class="card"><span class="score">' + ok + '/' + n + '</span> <span class="muted">correct, ' + Q.length + ' questions</span></div>'
+    + Q.map((q, i) => aQCard(q, i + 1, S.apr)).join('');
+}
+// ----- exam mode (timed, no feedback until submit)
+function aExam() { if (S.aex === undefined) S.aex = store.get('a_exam', null); return S.aex; }
+function aSaveExam() { store.set('a_exam', S.aex); }
+function aLeft() { return Math.max(0, S.aex.start + aMin() * 60000 - Date.now()); }
+function aFmt(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function aPace() {
+  const x = S.aex, n = x.ids.length, used = (Date.now() - x.start) / 60000, done = Object.keys(x.ans).filter((k) => [].concat(x.ans[k]).length).length;
+  const target = Math.floor(used / aMin() * n), diff = done - target;
+  return diff >= -2 ? '<span class="pace ok">🟢 On pace</span>' : '<span class="pace bad">🟠 Behind by ' + (-diff) + '</span>';
+}
+function aExamView() {
+  const x = S.aex; if (x.result) return aResult();
+  const q = aQid(x.ids[x.i]), pick = [].concat(x.ans[q.qid] == null ? [] : x.ans[q.qid]), multi = q.select > 1, fl = !!x.flags[q.qid];
+  const answered = x.ids.filter((id) => [].concat(x.ans[id] == null ? [] : x.ans[id]).length).length;
+  return '<div class="exbar"><b>⏱️ <span id="aClock">' + aFmt(aLeft()) + '</span></b><span>Question ' + (x.i + 1) + ' / ' + x.ids.length + '</span><span>' + answered + ' answered · ' + Object.keys(x.flags).filter((k) => x.flags[k]).length + ' flagged</span><span id="aPace">' + aPace() + '</span><button class="btn sm ghost" data-asubmit="1">Submit exam</button></div>'
+    + '<div class="card t-quiz" style="margin-top:14px"><div class="eyebrow">Mock ' + esc(x.mock) + (multi ? ' · <b style="color:#b45309">Choose ' + q.select + '</b>' : ' · Choose 1') + '</div><h3 class="qstem">' + esc(q.question) + '</h3>'
+    + q.options.map((o, k) => '<button class="opt ' + (pick.includes(k) ? 'sel' : '') + '" data-ex="' + k + '"><span class="k">' + aLet(k) + '</span><span>' + esc(o) + '</span></button>').join('')
+    + '<div class="tabnav"><button class="btn ghost" data-exnav="-1" ' + (x.i ? '' : 'disabled') + '>← Back</button><button class="btn ghost" data-exflag="1">' + (fl ? '🚩 Flagged' : '🏳️ Flag for review') + '</button>'
+    + (x.i < x.ids.length - 1 ? '<button class="btn" data-exnav="1">Next →</button>' : '<button class="btn" data-asubmit="1">Submit exam</button>') + '</div></div>'
+    + '<div class="card" style="margin-top:14px"><h3>Navigator</h3><div class="navg">' + x.ids.map((id, i) => '<button data-exgo="' + i + '" class="' + (i === x.i ? 'cur ' : '') + ([].concat(x.ans[id] == null ? [] : x.ans[id]).length ? 'ans ' : '') + (x.flags[id] ? 'fl' : '') + '">' + (i + 1) + '</button>').join('') + '</div>'
+    + '<p class="muted" style="color:var(--ink)">🟩 answered · 🚩 flagged · outlined = current</p></div>';
+}
+function aStartExam(id) {
+  const ids = aQ().filter((q) => q.mock === id).map((q) => q.qid);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  S.aex = { mock: id, ids, i: 0, ans: {}, flags: {}, start: Date.now() }; aSaveExam();
+}
+function aSubmit(auto) {
+  const x = S.aex; if (!x || x.result) return;
+  const dom = {}, tot = {}; let ok = 0;
+  x.ids.forEach((id) => { const q = aQid(id), p = x.ans[id], r = aIsRight(q, p == null ? null : p); if (r) ok++; tot[q.domain] = (tot[q.domain] || 0) + 1; dom[q.domain] = (dom[q.domain] || 0) + (r ? 1 : 0); if (p != null && [].concat(p).length) aRecord(q, p); else aRecord(q, -1); });
+  const pc = Math.round(ok * 100 / x.ids.length), dp = {}; Object.keys(tot).forEach((d) => { dp[d] = Math.round(dom[d] * 100 / tot[d]); });
+  x.result = { ok, n: x.ids.length, pct: pc, scaled: aScale(pc), dom: dp, mins: Math.round((Date.now() - x.start) / 60000), auto: !!auto };
+  const H = aHist(); H.push({ mock: x.mock, date: aToday(), scaled: x.result.scaled, pct: pc, dom: dp, mins: x.result.mins }); store.set('a_hist', H);
+  aSaveExam(); S.arev = 'wrong';
+}
+function aResult() {
+  const x = S.aex, r = x.result, pass = r.scaled >= 720;
+  const D = aD().map((d, i) => Object.assign({ c: aCol(d, i) }, d)).filter((d) => r.dom[d.id] != null);
+  const weak = D.slice().sort((a, b) => r.dom[a.id] - r.dom[b.id])[0];
+  const list2 = x.ids.map((id, i) => ({ q: aQid(id), i, p: x.ans[id] })).filter((o) => S.arev === 'all' || (S.arev === 'flag' ? x.flags[o.q.qid] : !aIsRight(o.q, o.p)));
+  return '<div class="ahero" style="background:linear-gradient(135deg,' + (pass ? '#15803d,#0d9488' : '#c2410c,#be185d') + ')"><div><span class="pill">Mock ' + esc(x.mock) + (r.auto ? ' · time ran out' : '') + ' · ' + r.mins + ' min</span>'
+    + '<h1>' + r.scaled + ' / 1000 · ' + (pass ? 'Pass ✅' : 'Below 720') + '</h1><p class="lead">' + r.ok + ' of ' + r.n + ' correct (' + r.pct + '%). Estimated scaled score; Anthropic doesn\'t publish its conversion.</p>'
+    + '<div class="pills"><button class="btn sm" data-exam="' + esc(x.mock) + '">Retake</button><button class="btn sm" data-aclose="1">Done</button></div></div>' + ring(r.pct, 'correct', '#ffc93c') + '</div>'
+    + '<h2>📊 Score by domain</h2><div class="card">' + (weak ? '<p><b>Focus next:</b> ' + esc(weak.icon + ' ' + weak.name) + ' (' + r.dom[weak.id] + '%). <button class="btn sm" data-adom="' + esc(weak.id) + '">Study it</button></p>' : '')
+    + D.map((d) => '<div class="drow' + (d === weak ? ' weak' : '') + '"><span>' + esc(d.icon + ' ' + d.name) + ' <small>' + esc(d.weight) + '</small></span><div class="bar big"><i style="width:' + r.dom[d.id] + '%;background:' + (r.dom[d.id] >= 72 ? '#16a34a' : r.dom[d.id] >= 60 ? '#f59e0b' : '#dc2626') + '"></i></div><b>' + r.dom[d.id] + '%</b></div>').join('') + '</div>'
+    + '<h2>🔍 Review</h2><div class="row" style="margin-top:0">' + [['wrong', 'Wrong & skipped'], ['flag', 'Flagged'], ['all', 'All']].map(([k, l]) => '<button class="btn sm ' + (S.arev === k ? '' : 'ghost') + '" data-arev="' + k + '">' + l + '</button>').join('') + '</div>'
+    + (list2.length ? list2.map((o) => { const q = o.q, ok = aIsRight(q, o.p), pk = o.p == null ? [] : [].concat(o.p);
+      return '<div class="card t-quiz" style="margin-top:14px"><div class="eyebrow">Q' + (o.i + 1) + ' · ' + esc(aDom(q.domain).name) + ' · ' + (ok ? '✅ correct' : pk.length ? '❌ you chose ' + pk.map(aLet).join(' + ') : '⚪ skipped') + (x.flags[q.qid] ? ' · 🚩' : '') + '</div><h3 class="qstem">' + esc(q.question) + '</h3>'
+        + q.options.map((op, k) => '<div class="opt ' + ([].concat(q.answer).includes(k) ? 'ok' : pk.includes(k) ? 'bad' : '') + '"><span class="k">' + aLet(k) + '</span><span>' + esc(op) + '</span></div>').join('') + aWhy(q, pk) + '</div>'; }).join('') : '<div class="empty">Nothing here.</div>');
 }
 function aMistakes() {
   const m = aMist(), due = aQ().filter((q) => m[q.qid] && m[q.qid].due <= aToday()), later = Object.keys(m).length - due.length;
-  if (!due.length) return '<h2>🔁 Mistakes</h2><div class="card"><b>Nothing due today.</b> ' + (later ? later + ' scheduled for later.' : 'Wrong practice answers will show up here.') + '</div>';
-  S.apr = S.apr && S.apr.set === 'mist' ? S.apr : { set: 'mist', ids: due.map((q) => q.qid), ans: {} };
-  return '<h2>🔁 Mistakes due today (' + due.length + ')</h2>' + due.map((q, i) => aQCard(q, i + 1)).join('');
+  if (!due.length) return '<h2>🔁 Mistakes</h2><div class="card"><b>Nothing due today.</b> ' + (later ? later + ' scheduled for later.' : 'Wrong answers from practice and mock exams show up here.') + '</div>';
+  if (!S.apr || S.apr.set !== 'mist') S.apr = { set: 'mist', ids: due.map((q) => q.qid), ans: {} };
+  return '<h2>🔁 Mistakes due today (' + S.apr.ids.length + ')</h2>' + S.apr.ids.map(aQid).filter(Boolean).map((q, i) => aQCard(q, i + 1, S.apr)).join('');
 }
 function aFlash() {
   const F = (S.arch || {}).flashcards || [];
@@ -875,7 +997,7 @@ function aFlash() {
   if (!deck.length) return '<h2>🃏 Flashcards</h2><div class="card"><b>All ' + F.length + ' cards known.</b> <button class="btn sm" data-aflash="reset">Start over</button></div>';
   S.af = S.af == null || !deck.includes(S.af) ? deck[0] : S.af;
   const f = F[S.af];
-  return '<h2>🃏 Flashcards</h2><p class="muted">' + deck.length + ' left of ' + F.length + ' · ' + esc(aDom(f.domain).name || '') + '</p>'
+  return '<h2>🃏 Flashcards</h2><p class="muted" style="color:var(--ink)">' + deck.length + ' left of ' + F.length + ' · ' + esc(aDom(f.domain).name || '') + ' · tap the card to flip</p>'
     + '<div class="card flash ' + (S.aflip ? 'back' : '') + '" data-aflash="flip">' + esc(S.aflip ? f.back : f.front) + '</div>'
     + '<div class="row"><button class="btn ghost" data-aflash="again">Again</button><button class="btn" data-aflash="know">Got it</button></div>';
 }
@@ -883,29 +1005,43 @@ function aCheat() {
   const C = (S.arch || {}).cheatsheet || [];
   return '<h2>📌 Cheat sheet</h2>' + (C.length ? '<div class="cheat">' + C.map((c) => '<div class="card"><h3>' + esc(c.title) + '</h3>' + list(c.points) + '</div>').join('') + '</div>' : aEmpty('cheat sheet'));
 }
+function aDay() {
+  const C = (S.arch || {}).checklist || [], ck = store.get('a_day', {});
+  return '<h2>✅ Exam day checklist</h2><div class="card t-why"><b>⚠️ Company PC with Zscaler:</b> Pearson says VPNs and proxies must not be used for OnVUE and recommends a personal computer. Run the system test early; if it fails, use another PC or a test center.</div>'
+    + C.map((s, si) => '<div class="card" style="border-top:6px solid ' + A_COLORS[si % 8] + '"><h3>' + esc(s.title) + '</h3>' + s.items.map((t, ti) => '<label class="check"><input type="checkbox" data-aday="' + si + '_' + ti + '" ' + (ck[si + '_' + ti] ? 'checked' : '') + '><span>' + esc(t) + '</span></label>').join('') + '</div>').join('');
+}
 function aSources() {
   const R = (S.arch || {}).sources || [];
   return '<h2>🔗 Sources</h2>' + (R.length ? '<div class="card"><ul class="srclist">' + R.map((r) => '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a><span>' + esc(r.note || '') + '</span></li>').join('') + '</ul></div>' : aEmpty('sources'));
 }
 function aGo(tab) { S.tab = tab; location.hash = tab; render(); window.scrollTo(0, 0); }
+function aShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function aClick(b) {
   const d = b.dataset;
-  if (d.tab) { S.adom = null; S.atopic = null; if (d.tab !== 'a-prac') S.apr = null; aGo(d.tab); return true; }
+  if (d.tab) { S.adom = null; S.atopic = null; if (S.apr && S.apr.set === 'mist') S.apr = null; aGo(d.tab); return true; }
   if (d.adom) { S.adom = d.adom; S.atopic = null; aGo('a-dom'); return true; }
   if (d.atopic) { S.atopic = d.atopic; S.adom = (aTopics().find((t) => t.id === d.atopic) || {}).dom; aGo('a-dom'); return true; }
   if (d.aback) { if (d.aback === 'topic') S.atopic = null; else S.adom = null; render(); window.scrollTo(0, 0); return true; }
   if (d.adone) { const v = aDone(); v[d.adone] = !v[d.adone]; store.set('a_done', v); render(); return true; }
+  if (d.atq) { S.apr = { set: d.atq, ids: aQ().filter((q) => q.topic === d.atq).map((q) => q.qid), ans: {} }; S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
   if (d.aset) { const set = d.aset === 'sel' ? ($('aSet') || {}).value || 'all' : d.aset;
-    let ids = aQ().filter((q) => set === 'all' || q.domain === set).map((q) => q.qid).sort(() => Math.random() - 0.5);
-    if (set === 'all') ids = ids.slice(0, ((S.arch.exam || {}).mock_size) || 60);
-    S.apr = { set, ids, ans: {} }; S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
-  if (d.aq) { const q = aQ().find((x) => x.qid === d.aq); if (!q || !S.apr || S.apr.ans[q.qid]) return true;
-    const ok = +d.k === q.answer; S.apr.ans[q.qid] = { pick: +d.k, correct: ok };
-    const A = aAns(); A[q.qid] = { correct: ok, at: aToday() }; store.set('a_ans', A);
-    const M = aMist(), cur = M[q.qid];
-    if (!ok) M[q.qid] = { step: 0, due: aAddDays(1) };
-    else if (cur) { const st = cur.step + 1; if (st >= A_STEPS.length) delete M[q.qid]; else M[q.qid] = { step: st, due: aAddDays(A_STEPS[st]) }; }
-    store.set('a_mist', M); render(); return true; }
+    const isMock = ((S.arch || {}).mocks || []).some((m) => m.id === set);
+    S.apr = { set, ids: aShuffle(aQ().filter((q) => set === 'all' || (isMock ? q.mock === set : q.domain === set)).map((q) => q.qid)), ans: {} };
+    S.adom = null; S.atopic = null; aGo('a-prac'); return true; }
+  if (d.aclose) { S.apr = null; if (S.aex && S.aex.result) { S.aex = null; store.set('a_exam', null); } aGo('a-prac'); return true; }
+  if (d.exam) { const x = aExam(); if (x && !x.result && !confirm('An exam is in progress. Discard it and start a new one?')) return true; aStartExam(d.exam); S.apr = null; aGo('a-prac'); return true; }
+  if (d.aq) { const st = S.apr; const q = aQid(d.aq); if (st && q) { aPick(st, q, +d.k); render(); } return true; }
+  if (d.acheck) { const st = S.apr, q = aQid(d.acheck), s = ((st || {}).sel || {})[q.qid] || []; if (s.length === q.select) { st.ans[q.qid] = { pick: s, correct: aRecord(q, s) }; render(); } return true; }
+  if (d.ex != null) { const x = S.aex, q = aQid(x.ids[x.i]), k = +d.ex;
+    if (q.select > 1) { const s = [].concat(x.ans[q.qid] == null ? [] : x.ans[q.qid]); x.ans[q.qid] = s.includes(k) ? s.filter((v) => v !== k) : s.length < q.select ? s.concat(k) : s; }
+    else x.ans[q.qid] = x.ans[q.qid] === k ? null : k;
+    aSaveExam(); render(); return true; }
+  if (d.exnav) { S.aex.i = Math.max(0, Math.min(S.aex.ids.length - 1, S.aex.i + +d.exnav)); aSaveExam(); render(); window.scrollTo(0, 0); return true; }
+  if (d.exgo) { S.aex.i = +d.exgo; aSaveExam(); render(); window.scrollTo(0, 0); return true; }
+  if (d.exflag) { const id = S.aex.ids[S.aex.i]; S.aex.flags[id] = !S.aex.flags[id]; aSaveExam(); render(); return true; }
+  if (d.asubmit) { const x = S.aex, un = x.ids.filter((id) => ![].concat(x.ans[id] == null ? [] : x.ans[id]).length).length, fl = Object.keys(x.flags).filter((k) => x.flags[k]).length;
+    if (!confirm('Submit the exam?' + (un ? '\n' + un + ' unanswered.' : '') + (fl ? '\n' + fl + ' flagged.' : ''))) return true; aSubmit(false); render(); window.scrollTo(0, 0); return true; }
+  if (d.arev) { S.arev = d.arev; render(); return true; }
   if (d.aflash) { const k = store.get('a_known', {});
     if (d.aflash === 'flip') S.aflip = !S.aflip;
     else if (d.aflash === 'know') { k[S.af] = 1; store.set('a_known', k); S.aflip = false; S.af = null; }
@@ -918,8 +1054,14 @@ function aChange(e) {
   if (S.track !== 'arch') return false;
   if (e.target.id === 'aDate') { store.set('a_date', e.target.value); render(); return true; }
   if (e.target.dataset.aplan) { const v = store.get('a_plan', {}); v[e.target.dataset.aplan] = e.target.checked; store.set('a_plan', v); return true; }
+  if (e.target.dataset.aday) { const v = store.get('a_day', {}); v[e.target.dataset.aday] = e.target.checked; store.set('a_day', v); return true; }
   return false;
 }
+setInterval(() => {
+  if (S.track !== 'arch' || S.tab !== 'a-prac' || !S.aex || S.aex.result) return;
+  if (aLeft() <= 0) { aSubmit(true); render(); toast('Time is up. Exam submitted.'); return; }
+  const c = $('aClock'), p = $('aPace'); if (c) c.textContent = aFmt(aLeft()); if (p) p.innerHTML = aPace();
+}, 1000);
 
 function render() {
   nav();
